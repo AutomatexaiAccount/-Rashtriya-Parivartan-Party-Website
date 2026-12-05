@@ -1,0 +1,155 @@
+"use client";
+
+import React, { useMemo, useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { Calendar, Clock, MapPin, ArrowRight, Info } from "lucide-react";
+import type { PartyEvent } from "@/lib/types";
+import { useLanguage } from "@/lib/i18n";
+
+const CATEGORIES = [
+  { key: "all", en: "All Events", hi: "सभी कार्यक्रम" },
+  { key: "national_conference", en: "National Conferences", hi: "राष्ट्रीय अधिवेशन" },
+  { key: "state_meeting", en: "State-Level Meetings", hi: "प्रदेश स्तरीय बैठकें" },
+  { key: "district_meeting", en: "District-Level Meetings", hi: "जिला स्तरीय बैठकें" },
+  { key: "public_programme", en: "Public Programmes", hi: "जन-कार्यक्रम" },
+  { key: "organizational_activity", en: "Organizational Activities", hi: "संगठनात्मक गतिविधियाँ" },
+];
+
+export function EventsClient({ events }: { events: PartyEvent[] }) {
+  const { t } = useLanguage();
+  const [tab, setTab] = useState<"upcoming" | "past">("upcoming");
+  const [cat, setCat] = useState<string>("all");
+
+  const filtered = useMemo(() => {
+    return events.filter((e) => {
+      if (tab === "upcoming" && e.is_upcoming !== 1) return false;
+      if (tab === "past" && e.is_upcoming !== 0) return false;
+      if (cat !== "all" && e.category !== cat) return false;
+      return true;
+    });
+  }, [events, tab, cat]);
+
+  return (
+    <div>
+      <section className="bg-[#0B2241] text-white py-12 border-b-4 border-[#138808]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#FF6B00]">
+            {t("Events & Activities", "कार्यक्रम एवं गतिविधियाँ")}
+          </span>
+          <h1 className="text-2xl sm:text-4xl font-extrabold mt-1">
+            {t("Party Events, Conferences & Public Programmes", "दल के कार्यक्रम, अधिवेशन एवं जन-संपर्क")}
+          </h1>
+        </div>
+      </section>
+
+      <section className="py-10 max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="inline-flex rounded-lg border border-slate-200 p-1 bg-slate-50">
+            <button
+              type="button"
+              onClick={() => setTab("upcoming")}
+              className={`px-4 py-2 rounded-md text-xs sm:text-sm font-bold ${
+                tab === "upcoming" ? "bg-[#138808] text-white" : "text-slate-700"
+              }`}
+            >
+              {t("Upcoming Events", "आगामी कार्यक्रम")}
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab("past")}
+              className={`px-4 py-2 rounded-md text-xs sm:text-sm font-bold ${
+                tab === "past" ? "bg-[#0B2241] text-white" : "text-slate-700"
+              }`}
+            >
+              {t("Past Events", "विगत कार्यक्रम")}
+            </button>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            {CATEGORIES.map((c) => (
+              <button
+                key={c.key}
+                type="button"
+                onClick={() => setCat(c.key)}
+                className={`px-3 py-1.5 rounded-full text-xs font-semibold ${
+                  cat === c.key
+                    ? "bg-[#FF6B00] text-white"
+                    : "bg-white border border-slate-200 text-slate-700"
+                }`}
+              >
+                {t(c.en, c.hi)}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {filtered.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filtered.map((ev) => (
+              <article
+                key={ev.id}
+                className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs hover:shadow-md transition-shadow flex flex-col"
+              >
+                <div className="relative h-48 bg-slate-100">
+                  <Image
+                    src={ev.cover_image || "/images/president-banner.jpeg"}
+                    alt={t(ev.title_en, ev.title_hi)}
+                    fill
+                    className="object-cover"
+                  />
+                </div>
+                <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-3 text-xs font-bold text-[#138808]">
+                      <span className="flex items-center gap-1">
+                        <Calendar className="w-3.5 h-3.5" />
+                        {ev.event_date}
+                      </span>
+                      {ev.event_time && (
+                        <span className="flex items-center gap-1">
+                          <Clock className="w-3.5 h-3.5" />
+                          {ev.event_time}
+                        </span>
+                      )}
+                    </div>
+                    <h2 className="text-base font-extrabold text-[#0B2241]">
+                      {t(ev.title_en, ev.title_hi)}
+                    </h2>
+                    <p className="text-xs text-slate-600 flex items-center gap-1">
+                      <MapPin className="w-3.5 h-3.5 text-[#FF6B00] shrink-0" />
+                      <span>{t(ev.venue_en, ev.venue_hi)}</span>
+                    </p>
+                  </div>
+                  <Link
+                    href={`/events/${ev.slug}`}
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[#C8102E] hover:underline pt-2 border-t border-slate-100"
+                  >
+                    <span>{t("Event Details", "कार्यक्रम विवरण")}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="bg-amber-50 border border-amber-200 rounded-xl p-8 flex items-start gap-3">
+            <Info className="w-6 h-6 text-[#FF6B00] shrink-0 mt-0.5" />
+            <div>
+              <h2 className="font-bold text-[#0B2241]">
+                {t("No Events Listed in This Category Yet", "इस श्रेणी में अभी कोई कार्यक्रम सूचीबद्ध नहीं है")}
+              </h2>
+              <p className="text-sm text-slate-700 mt-1">
+                {t(
+                  "Official party events and schedules can be created and published via the Admin CMS Dashboard.",
+                  "आधिकारिक दल कार्यक्रम एवं अनुसूची एडमिन सीएमएस डैशबोर्ड के माध्यम से प्रकाशित किए जा सकते हैं।"
+                )}
+              </p>
+            </div>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+

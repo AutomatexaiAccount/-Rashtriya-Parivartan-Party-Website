@@ -1,26 +1,42 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --rpp-navy: #0B2241;
+  --rpp-navy-light: #13315C;
+  --rpp-red: #C8102E;
+  --rpp-green: #138808;
+  --rpp-saffron: #FF6B00;
+  --rpp-saffron-soft: #FFF4EB;
+  --background: #FFFFFF;
+  --foreground: #0F172A;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-rpp-navy: var(--rpp-navy);
+  --color-rpp-navy-light: var(--rpp-navy-light);
+  --color-rpp-red: var(--rpp-red);
+  --color-rpp-green: var(--rpp-green);
+  --color-rpp-saffron: var(--rpp-saffron);
+  --font-sans: var(--font-jakarta), var(--font-devanagari), system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #ffffff;
+  color: #0f172a;
+  font-family: var(--font-jakarta), var(--font-devanagari), system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+.tricolor-bar {
+  background: linear-gradient(90deg, #FF6B00 0%, #FF6B00 33.33%, #FFFFFF 33.33%, #FFFFFF 66.66%, #138808 66.66%, #138808 100%);
+}
+
+.tricolor-accent-line {
+  background: linear-gradient(90deg, #FF6B00 0%, #C8102E 50%, #138808 100%);
 }
