@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { CheckCircle2, Search, ShieldAlert, UserPlus } from "lucide-react";
+import Link from "next/link";
+import Image from "next/image";
+import { CheckCircle2, Search, ShieldAlert, UserPlus, Copy, Check, X } from "lucide-react";
 import type { StateOrg } from "@/lib/types";
 import { useLanguage } from "@/lib/i18n";
 
@@ -54,6 +56,8 @@ export function JoinClient({ states }: { states: StateOrg[] }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [submittedAppNo, setSubmittedAppNo] = useState("");
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [copiedAppNo, setCopiedAppNo] = useState(false);
 
   // Status checker
   const [lookupQuery, setLookupQuery] = useState("");
@@ -71,6 +75,12 @@ export function JoinClient({ states }: { states: StateOrg[] }) {
     created_at: string;
   } | null>(null);
 
+  const scrollToForm = (cat?: "primary" | "active" | "lifetime") => {
+    if (cat) setForm((f) => ({ ...f, category: cat }));
+    const el = document.getElementById("membership-form");
+    el?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
@@ -87,6 +97,8 @@ export function JoinClient({ states }: { states: StateOrg[] }) {
       } else {
         setSubmittedAppNo(data.application_no);
         setLookupQuery(data.application_no);
+        setShowSuccessModal(true);
+        setCopiedAppNo(false);
       }
     } catch {
       setError("Network error. Please try again.");
@@ -120,23 +132,100 @@ export function JoinClient({ states }: { states: StateOrg[] }) {
 
   return (
     <div>
-      <section className="bg-gradient-to-r from-[#0B2241] via-[#13315C] to-[#0B2241] text-white py-12 border-b-4 border-[#FF6B00]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#FF6B00]">
-            {t("Membership Portal", "सदस्यता पोर्टल")}
-          </span>
-          <h1 className="text-2xl sm:text-4xl font-extrabold mt-1">
-            {t(
-              "Join Rashtriya Parivartan Party (Akhand Bharat)",
-              "राष्ट्रीय परिवर्तन पार्टी (अखंड भारत) से जुड़ें"
-            )}
-          </h1>
-          <p className="text-sm text-slate-300 mt-2 max-w-2xl">
-            {t(
-              "Submit your membership application online, receive your unique application number, and track admin verification status.",
-              "ऑनलाइन सदस्यता आवेदन जमा करें, विशिष्ट आवेदन संख्या प्राप्त करें और सत्यापन स्थिति की जाँच करें।"
-            )}
-          </p>
+      {/* BJP.org-Inspired "JOIN THE JOURNEY" Hero Section */}
+      <section className="relative bg-[#111827] text-white overflow-hidden border-b-4 border-[#FF6B00]">
+        {/* Subtle Giant Red Rose Watermark on Right */}
+        <div className="pointer-events-none hidden lg:block absolute -right-16 top-1/2 -translate-y-1/2 w-[420px] h-[420px] opacity-10">
+          <Image src="/images/party-logo.png" alt="" fill className="object-contain" />
+        </div>
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-10">
+          {/* Left: Party Badge & Leadership Visual */}
+          <div className="lg:col-span-5 flex flex-col items-center">
+            <div className="relative w-full max-w-sm bg-gradient-to-br from-[#0B2241] via-[#13315C] to-[#081529] rounded-3xl p-8 border border-white/15 shadow-2xl text-center space-y-5">
+              <div className="relative w-36 h-36 mx-auto rounded-full bg-white p-2 shadow-xl ring-8 ring-[#FF6B00]/25">
+                <Image
+                  src="/images/party-logo.png"
+                  alt="Rashtriya Parivartan Party Official Emblem"
+                  fill
+                  className="object-contain p-2"
+                />
+              </div>
+              <div>
+                <div className="text-lg font-extrabold text-white">
+                  राष्ट्रीय परिवर्तन पार्टी (अखंड भारत)
+                </div>
+                <div className="text-xs font-semibold text-amber-300 mt-0.5">
+                  Rashtriya Parivartan Party (Akhand Bharat)
+                </div>
+              </div>
+              <div className="flex items-center justify-center gap-3 pt-3 border-t border-white/10">
+                <div className="relative w-11 h-11 rounded-full overflow-hidden border-2 border-[#FF6B00] shrink-0">
+                  <Image
+                    src="/images/president-portrait.jpg"
+                    alt="Shri Anendra Kumar Singh"
+                    fill
+                    className="object-cover object-top"
+                  />
+                </div>
+                <div className="text-left">
+                  <div className="text-xs font-bold text-white">Shri Anendra Kumar Singh</div>
+                  <div className="text-[11px] text-slate-300">
+                    {t("National President & Founder", "राष्ट्रीय अध्यक्ष एवं संस्थापक")}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Right: JOIN THE JOURNEY + 3 Action Blocks */}
+          <div className="lg:col-span-7 space-y-5">
+            <div className="space-y-2">
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight text-white">
+                {t("JOIN THE JOURNEY", "परिवर्तन यात्रा से जुड़ें")}
+              </h1>
+              <p className="text-lg sm:text-xl font-medium text-slate-200">
+                {t("Be the change you want to see.", "वह बदलाव बनें जो आप देखना चाहते हैं।")}
+              </p>
+              <div className="text-sm font-extrabold uppercase tracking-wider pt-1">
+                {t("JOIN", "जुड़ें")}{" "}
+                <span className="text-[#FF6B00]">
+                  {t("RASHTRIYA PARIVARTAN PARTY (AKHAND BHARAT)", "राष्ट्रीय परिवर्तन पार्टी (अखंड भारत)")}
+                </span>
+              </div>
+            </div>
+
+            <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
+              {t(
+                "Rashtriya Parivartan Party (Akhand Bharat) is committed to building a strong, just, and prosperous India guided by Rashtra Hit, Jan Hit, Samajik Nyay, and Samriddh Bharat. Become a part of this national movement under the leadership of National President Shri Anendra Kumar Singh.",
+                "राष्ट्रीय परिवर्तन पार्टी (अखंड भारत) राष्ट्र हित, जन हित, सामाजिक न्याय और समृद्ध भारत के सिद्धांतों पर आधारित एक सशक्त, न्यायपूर्ण और समृद्ध भारत के निर्माण के लिए प्रतिबद्ध है। राष्ट्रीय अध्यक्ष श्री अनेंद्र कुमार सिंह के नेतृत्व में इस राष्ट्रीय आंदोलन का हिस्सा बनें।"
+              )}
+            </p>
+
+            {/* 3 Vibrant Rectangular Action Buttons (BJP.org style) */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2 max-w-xl">
+              <button
+                type="button"
+                onClick={() => scrollToForm("active")}
+                className="py-4 px-5 bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider rounded-md shadow-lg transition-transform hover:-translate-y-0.5 text-center"
+              >
+                {t("Join as Volunteer", "स्वयंसेवक बनें")}
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToForm("primary")}
+                className="py-4 px-5 bg-[#E11D48] hover:bg-[#BE123C] text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider rounded-md shadow-lg transition-transform hover:-translate-y-0.5 text-center"
+              >
+                {t("Become a Member", "सदस्य बनें")}
+              </button>
+              <Link
+                href="/donation"
+                className="py-4 px-5 bg-[#FF6B00] hover:bg-[#e05e00] text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider rounded-md shadow-lg transition-transform hover:-translate-y-0.5 text-center flex items-center justify-center"
+              >
+                {t("Make a Donation", "सहयोग करें")}
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -192,7 +281,7 @@ export function JoinClient({ states }: { states: StateOrg[] }) {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div id="membership-form" className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start scroll-mt-24">
           {/* Registration Form */}
           <div className="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm">
             <h2 className="text-xl font-extrabold text-[#0B2241] flex items-center gap-2 mb-6">
@@ -418,7 +507,7 @@ export function JoinClient({ states }: { states: StateOrg[] }) {
           {/* Application Status Checker */}
           <div
             id="status"
-            className="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-4"
+            className="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-4 scroll-mt-24"
           >
             <h2 className="text-xl font-extrabold text-[#0B2241] flex items-center gap-2">
               <Search className="w-5 h-5 text-[#C8102E]" />
@@ -489,7 +578,103 @@ export function JoinClient({ states }: { states: StateOrg[] }) {
           </div>
         </div>
       </section>
+
+      {/* Attractive Membership Submission Success Modal */}
+      {showSuccessModal && submittedAppNo && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B2241]/60 backdrop-blur-sm p-4">
+          <div className="relative bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+            <div className="h-1.5 w-full tricolor-accent-line" />
+            <button
+              type="button"
+              onClick={() => setShowSuccessModal(false)}
+              aria-label="Close"
+              className="absolute top-4 right-4 p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <div className="pt-8 pb-5 px-7 text-center bg-gradient-to-b from-emerald-50/90 to-white">
+              <div className="w-16 h-16 mx-auto rounded-full flex items-center justify-center text-white shadow-lg ring-8 ring-emerald-100 bg-gradient-to-br from-emerald-500 to-[#138808] shadow-emerald-500/25">
+                <CheckCircle2 className="w-8 h-8" />
+              </div>
+              <div className="mt-4 inline-flex items-center px-3 py-0.5 rounded-full bg-emerald-100 text-[10px] font-extrabold uppercase tracking-wider text-[#138808]">
+                {t("Membership Application Received", "सदस्यता आवेदन प्राप्त")}
+              </div>
+            </div>
+
+            <div className="px-7 pb-7 text-center space-y-5">
+              <div className="space-y-1.5">
+                <h3 className="text-xl font-extrabold text-[#0B2241]">
+                  {t("Application Submitted!", "आवेदन सफलतापूर्वक जमा!")}
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  {t(
+                    "Please note down or save this Unique Application Number for future reference and checking your approval status.",
+                    "कृपया भविष्य के संदर्भ और अपनी स्वीकृति स्थिति जाँचने के लिए इस विशिष्ट आवेदन संख्या को नोट कर लें या सुरक्षित रखें।"
+                  )}
+                </p>
+              </div>
+
+              <div className="bg-slate-50 border-2 border-dashed border-emerald-300 rounded-2xl p-4 space-y-2">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  {t("Your Unique Application Number", "आपकी विशिष्ट आवेदन संख्या")}
+                </div>
+                <div className="flex items-center justify-center gap-2">
+                  <span className="font-mono text-xl font-black tracking-wider text-[#0B2241]">
+                    {submittedAppNo}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (navigator.clipboard) {
+                        await navigator.clipboard.writeText(submittedAppNo);
+                        setCopiedAppNo(true);
+                        setTimeout(() => setCopiedAppNo(false), 2500);
+                      }
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-[#138808] text-xs font-bold text-[#0B2241] shadow-xs transition-colors"
+                  >
+                    {copiedAppNo ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-[#138808]" />
+                        <span className="text-[#138808]">{t("Copied", "कॉपी")}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5 text-[#FF6B00]" />
+                        <span>{t("Copy", "कॉपी")}</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+                <div className="text-[11px] font-semibold text-amber-700">
+                  {t("Current Status: Pending Admin Verification", "वर्तमान स्थिति: एडमिन सत्यापन लंबित")}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowSuccessModal(false);
+                    document.getElementById("status")?.scrollIntoView({ behavior: "smooth" });
+                  }}
+                  className="py-3 px-4 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-[#0B2241] transition-colors"
+                >
+                  {t("Check Status", "स्थिति जाँचें")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowSuccessModal(false)}
+                  className="py-3 px-4 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-[#138808] to-emerald-700 hover:brightness-110 text-white shadow-md transition-all"
+                >
+                  {t("Done", "ठीक है")}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
-

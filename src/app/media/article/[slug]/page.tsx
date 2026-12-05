@@ -14,10 +14,10 @@ export default async function ArticleDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const article = getNewsBySlug(slug);
+  const article = await getNewsBySlug(slug);
   if (!article) notFound();
 
-  const socialLinks = getSocialLinks();
+  const socialLinks = await getSocialLinks();
 
   return (
     <SiteShell socialLinks={socialLinks}>

@@ -11,10 +11,10 @@ export const metadata = {
     "Organizational hierarchy and leadership directory of Rashtriya Parivartan Party (Akhand Bharat) from National to Booth level.",
 };
 
-export default function OrganizationPage() {
-  const socialLinks = getSocialLinks();
-  const leaders = getVerifiedLeaders();
-  const states = getAllStates();
+export default async function OrganizationPage() {
+  const socialLinks = await getSocialLinks();
+  const leaders = await getVerifiedLeaders();
+  const states = await getAllStates();
 
   return (
     <SiteShell socialLinks={socialLinks}>

@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { SiteShell } from "@/components/SiteShell";
+import { PageHero } from "@/components/PageHero";
 import { getSiteSettingsMap, getSocialLinks } from "@/lib/queries";
 import { HeartHandshake, ShieldAlert, ArrowRight } from "lucide-react";
 
@@ -12,23 +13,20 @@ export const metadata = {
     "Official contribution and donation information for Rashtriya Parivartan Party (Akhand Bharat).",
 };
 
-export default function DonationPage() {
-  const socialLinks = getSocialLinks();
-  const settings = getSiteSettingsMap();
+export default async function DonationPage() {
+  const socialLinks = await getSocialLinks();
+  const settings = await getSiteSettingsMap();
   const enabled = settings.donation_enabled === "true";
 
   return (
     <SiteShell socialLinks={socialLinks}>
-      <section className="bg-[#0B2241] text-white py-12 border-b-4 border-[#138808]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#FF6B00]">
-            Party Support | सहयोग एवं योगदान
-          </span>
-          <h1 className="text-2xl sm:text-4xl font-extrabold mt-1">
-            Official Donation Information
-          </h1>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="Party Support | सहयोग एवं योगदान"
+        title="Official Donation Information"
+        subtitle="Transparent contribution guidelines in compliance with Election Commission of India and statutory norms."
+        breadcrumb="Donation"
+        accentColor="green"
+      />
 
       <section className="py-14 max-w-4xl mx-auto px-4 sm:px-6 space-y-6">
         <div className="bg-amber-50 border border-amber-300 rounded-2xl p-6 sm:p-8 flex items-start gap-4">

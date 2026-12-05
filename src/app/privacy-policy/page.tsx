@@ -8,8 +8,8 @@ export const metadata = {
   title: "Privacy Policy",
 };
 
-export default function PrivacyPolicyPage() {
-  const socialLinks = getSocialLinks();
+export default async function PrivacyPolicyPage() {
+  const socialLinks = await getSocialLinks();
   return (
     <SiteShell socialLinks={socialLinks}>
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-5">

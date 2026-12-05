@@ -3,6 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { getAdminSession } from "@/lib/auth";
 import { logActivity } from "@/lib/db";
+import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase";
+import { logSupabaseActivity } from "@/lib/supabase-seed";
 
 const ALLOWED_EXT = new Set([".png", ".jpg", ".jpeg", ".webp", ".pdf"]);
 
@@ -27,14 +29,30 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+    const buffer = Buffer.from(await file.arrayBuffer());
+
+    if (isSupabaseConfigured()) {
+      const sb = getSupabaseAdmin();
+      const { error } = await sb.storage
+        .from("rpp-media")
+        .upload(safeName, buffer, {
+          contentType: file.type || "application/octet-stream",
+          upsert: false,
+        });
+      if (error) throw error;
+
+      const { data: pub } = sb.storage.from("rpp-media").getPublicUrl(safeName);
+      await logSupabaseActivity(session.email, "UPLOAD", "file", safeName, pub.publicUrl);
+      return NextResponse.json({ success: true, url: pub.publicUrl });
+    }
+
     const uploadDir = path.join(process.cwd(), "public", "uploads");
     if (!fs.existsSync(uploadDir)) {
       fs.mkdirSync(uploadDir, { recursive: true });
     }
 
-    const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
     const dest = path.join(uploadDir, safeName);
-    const buffer = Buffer.from(await file.arrayBuffer());
     fs.writeFileSync(dest, buffer);
 
     const url = `/uploads/${safeName}`;
@@ -46,4 +64,3 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Upload failed." }, { status: 500 });
   }
 }
-

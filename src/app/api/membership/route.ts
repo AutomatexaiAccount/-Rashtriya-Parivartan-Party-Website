@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { ensureSeeded } from "@/lib/seed";
+import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase";
+import { ensureSupabaseSeeded } from "@/lib/supabase-seed";
 
 const FEE_MAP: Record<string, number> = {
   primary: 100,
@@ -10,7 +12,6 @@ const FEE_MAP: Record<string, number> = {
 
 export async function POST(req: NextRequest) {
   try {
-    ensureSeeded();
     const body = await req.json();
 
     const full_name = String(body.full_name || "").trim();
@@ -39,29 +40,50 @@ export async function POST(req: NextRequest) {
 
     const fee_amount = FEE_MAP[category] ?? 100;
     const validCat = category in FEE_MAP ? category : "primary";
-
     const randomPart = Math.floor(100000 + Math.random() * 900000);
     const application_no = `RPP-${new Date().getFullYear()}-${randomPart}`;
 
-    const db = getDb();
-    db.prepare(`
-      INSERT INTO membership_applications (
-        application_no, full_name, mobile, email, dob, state, district,
-        assembly_constituency, address, category, fee_amount, status
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')
-    `).run(
-      application_no,
-      full_name,
-      mobile,
-      email,
-      dob,
-      state,
-      district,
-      assembly_constituency,
-      address,
-      validCat,
-      fee_amount
-    );
+    if (isSupabaseConfigured()) {
+      await ensureSupabaseSeeded();
+      const { error } = await getSupabaseAdmin()
+        .from("membership_applications")
+        .insert({
+          application_no,
+          full_name,
+          mobile,
+          email,
+          dob,
+          state,
+          district,
+          assembly_constituency,
+          address,
+          category: validCat,
+          fee_amount,
+          status: "pending",
+        });
+      if (error) throw error;
+    } else {
+      ensureSeeded();
+      const db = getDb();
+      db.prepare(`
+        INSERT INTO membership_applications (
+          application_no, full_name, mobile, email, dob, state, district,
+          assembly_constituency, address, category, fee_amount, status
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')
+      `).run(
+        application_no,
+        full_name,
+        mobile,
+        email,
+        dob,
+        state,
+        district,
+        assembly_constituency,
+        address,
+        validCat,
+        fee_amount
+      );
+    }
 
     return NextResponse.json(
       {
@@ -84,7 +106,6 @@ export async function POST(req: NextRequest) {
 
 export async function GET(req: NextRequest) {
   try {
-    ensureSeeded();
     const { searchParams } = new URL(req.url);
     const q = (searchParams.get("q") || "").trim();
     if (!q) {
@@ -94,6 +115,28 @@ export async function GET(req: NextRequest) {
       );
     }
 
+    if (isSupabaseConfigured()) {
+      await ensureSupabaseSeeded();
+      const { data } = await getSupabaseAdmin()
+        .from("membership_applications")
+        .select(
+          "application_no, full_name, state, district, category, fee_amount, status, admin_notes, created_at, updated_at"
+        )
+        .or(`application_no.eq.${q},mobile.eq.${q}`)
+        .order("id", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (!data) {
+        return NextResponse.json(
+          { error: "No membership application found for this reference." },
+          { status: 404 }
+        );
+      }
+      return NextResponse.json({ application: data });
+    }
+
+    ensureSeeded();
     const db = getDb();
     const record = db
       .prepare(
@@ -120,4 +163,3 @@ export async function GET(req: NextRequest) {
     );
   }
 }
-

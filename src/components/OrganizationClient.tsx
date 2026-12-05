@@ -6,6 +6,7 @@ import Image from "next/image";
 import { Search, Users, Building2, Info, ArrowRight } from "lucide-react";
 import type { Leader, StateOrg } from "@/lib/types";
 import { useLanguage } from "@/lib/i18n";
+import { PageHero } from "./PageHero";
 
 const HIERARCHY = [
   {
@@ -106,26 +107,19 @@ export function OrganizationClient({
 
   return (
     <div>
-      {/* Hero */}
-      <section className="bg-[#0B2241] text-white py-12 border-b-4 border-[#FF6B00]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#FF6B00]">
-            {t("Party Organization", "दल संगठन")}
-          </span>
-          <h1 className="text-2xl sm:text-4xl font-extrabold mt-1">
-            {t(
-              "Organizational Hierarchy & Leadership Directory",
-              "संगठनात्मक संरचना एवं नेतृत्व निर्देशिका"
-            )}
-          </h1>
-          <p className="text-sm text-slate-300 mt-2 max-w-2xl">
-            {t(
-              "Five-tier democratic structure from the National President down to every Booth Committee across India.",
-              "राष्ट्रीय अध्यक्ष से लेकर देश के प्रत्येक बूथ स्तर तक पाँच-स्तरीय लोकतांत्रिक संगठनात्मक ढाँचा।"
-            )}
-          </p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow={t("Party Organization", "दल संगठन")}
+        title={t(
+          "Organizational Hierarchy & Leadership Directory",
+          "संगठनात्मक संरचना एवं नेतृत्व निर्देशिका"
+        )}
+        subtitle={t(
+          "Five-tier democratic structure from the National President down to every Booth Committee across India.",
+          "राष्ट्रीय अध्यक्ष से लेकर देश के प्रत्येक बूथ स्तर तक पाँच-स्तरीय लोकतांत्रिक संगठनात्मक ढाँचा।"
+        )}
+        breadcrumb={t("Organization", "संगठन")}
+        accentColor="saffron"
+      />
 
       {/* Hierarchical Chart */}
       <section className="py-12 bg-slate-50 border-b border-slate-200">
@@ -135,13 +129,21 @@ export function OrganizationClient({
             <span>{t("Organizational Chart", "संगठनात्मक चार्ट")}</span>
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-            {HIERARCHY.map((tier, idx) => (
+            {HIERARCHY.map((tier, idx) => {
+              const borderColors = [
+                "border-t-[#FF6B00]",
+                "border-t-[#C8102E]",
+                "border-t-[#138808]",
+                "border-t-[#0B2241]",
+                "border-t-indigo-600",
+              ];
+              return (
               <div
                 key={tier.level}
-                className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs flex flex-col"
+                className={`bg-white rounded-xl border border-slate-200 border-t-4 ${borderColors[idx]} p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col`}
               >
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-[11px] font-bold uppercase text-[#FF6B00]">
+                  <span className="text-[11px] font-extrabold uppercase text-[#FF6B00] bg-orange-50 px-2 py-0.5 rounded">
                     {t(`Tier ${idx + 1}`, `स्तर ${idx + 1}`)}
                   </span>
                   <button
@@ -164,7 +166,8 @@ export function OrganizationClient({
                   ))}
                 </ul>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>

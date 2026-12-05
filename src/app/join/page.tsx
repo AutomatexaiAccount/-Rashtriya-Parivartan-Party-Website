@@ -11,9 +11,9 @@ export const metadata = {
     "Become a Primary, Active, or Lifetime Member of Rashtriya Parivartan Party (Akhand Bharat).",
 };
 
-export default function JoinPage() {
-  const socialLinks = getSocialLinks();
-  const states = getAllStates();
+export default async function JoinPage() {
+  const socialLinks = await getSocialLinks();
+  const states = await getAllStates();
 
   return (
     <SiteShell socialLinks={socialLinks}>

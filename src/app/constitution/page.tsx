@@ -15,10 +15,10 @@ export const metadata = {
     "Official Constitution of Rashtriya Parivartan Party (Akhand Bharat) organized by chapters and articles.",
 };
 
-export default function ConstitutionPage() {
-  const socialLinks = getSocialLinks();
-  const chapters = getConstitutionChapters();
-  const settings = getSiteSettingsMap();
+export default async function ConstitutionPage() {
+  const socialLinks = await getSocialLinks();
+  const chapters = await getConstitutionChapters();
+  const settings = await getSiteSettingsMap();
 
   return (
     <SiteShell socialLinks={socialLinks}>

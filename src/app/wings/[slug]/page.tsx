@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteShell } from "@/components/SiteShell";
+import { PageHero } from "@/components/PageHero";
 import { getSocialLinks, getWingPage } from "@/lib/queries";
 import { Users, Calendar, Newspaper, Info } from "lucide-react";
 
@@ -22,24 +23,20 @@ export default async function WingPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const page = getWingPage(slug);
+  const page = await getWingPage(slug);
   if (!page) notFound();
 
-  const socialLinks = getSocialLinks();
+  const socialLinks = await getSocialLinks();
 
   return (
     <SiteShell socialLinks={socialLinks}>
-      <section className="bg-[#0B2241] text-white py-12 border-b-4 border-[#FF6B00]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#FF6B00]">
-            Party Councils & Wings | परिषद एवं प्रकोष्ठ
-          </span>
-          <h1 className="text-2xl sm:text-4xl font-extrabold mt-1">
-            {page.title_en}
-          </h1>
-          <p className="text-lg font-bold text-amber-200 mt-1">{page.title_hi}</p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="Party Councils & Wings | परिषद एवं प्रकोष्ठ"
+        title={`${page.title_en} — ${page.title_hi}`}
+        subtitle="Official organizational wing structure, office bearers, responsibilities, and programmes."
+        breadcrumb={page.title_en}
+        accentColor="saffron"
+      />
 
       <section className="py-12 max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
         <aside className="lg:col-span-3 space-y-2">

@@ -3,10 +3,11 @@ import bcrypt from "bcryptjs";
 import { getDb, logActivity } from "@/lib/db";
 import { ensureSeeded } from "@/lib/seed";
 import { SESSION_COOKIE, signAdminToken } from "@/lib/auth";
+import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase";
+import { ensureSupabaseSeeded, logSupabaseActivity } from "@/lib/supabase-seed";
 
 export async function POST(req: NextRequest) {
   try {
-    ensureSeeded();
     const { email, password } = await req.json();
     if (!email || !password) {
       return NextResponse.json(
@@ -15,10 +16,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const db = getDb();
-    const user = db
-      .prepare("SELECT id, email, name, password_hash, role FROM users WHERE email = ?")
-      .get(String(email).trim().toLowerCase()) as
+    const normalizedEmail = String(email).trim().toLowerCase();
+    let user:
       | {
           id: number;
           email: string;
@@ -27,6 +26,22 @@ export async function POST(req: NextRequest) {
           role: "super_admin" | "editor" | "moderator";
         }
       | undefined;
+
+    if (isSupabaseConfigured()) {
+      await ensureSupabaseSeeded();
+      const { data } = await getSupabaseAdmin()
+        .from("users")
+        .select("id, email, name, password_hash, role")
+        .eq("email", normalizedEmail)
+        .maybeSingle();
+      user = (data as typeof user) || undefined;
+    } else {
+      ensureSeeded();
+      const db = getDb();
+      user = db
+        .prepare("SELECT id, email, name, password_hash, role FROM users WHERE email = ?")
+        .get(normalizedEmail) as typeof user;
+    }
 
     if (!user || !bcrypt.compareSync(String(password), user.password_hash)) {
       return NextResponse.json(
@@ -42,7 +57,11 @@ export async function POST(req: NextRequest) {
       role: user.role,
     });
 
-    logActivity(user.email, "LOGIN", "user", String(user.id), "Admin signed in");
+    if (isSupabaseConfigured()) {
+      await logSupabaseActivity(user.email, "LOGIN", "user", String(user.id), "Admin signed in");
+    } else {
+      logActivity(user.email, "LOGIN", "user", String(user.id), "Admin signed in");
+    }
 
     const res = NextResponse.json({
       success: true,
@@ -60,4 +79,3 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Login failed." }, { status: 500 });
   }
 }
-

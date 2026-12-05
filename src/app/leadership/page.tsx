@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { SiteShell } from "@/components/SiteShell";
+import { PageHero } from "@/components/PageHero";
 import { getSocialLinks, getVerifiedLeaders } from "@/lib/queries";
 import { ArrowRight, Award, Info } from "lucide-react";
 
@@ -13,27 +14,21 @@ export const metadata = {
     "Official Leadership of Rashtriya Parivartan Party (Akhand Bharat) led by National President Shri Anendra Kumar Singh.",
 };
 
-export default function LeadershipPage() {
-  const socialLinks = getSocialLinks();
-  const leaders = getVerifiedLeaders();
+export default async function LeadershipPage() {
+  const socialLinks = await getSocialLinks();
+  const leaders = await getVerifiedLeaders();
   const president = leaders.find((l) => l.category === "national_president") || leaders[0];
   const others = leaders.filter((l) => l.id !== president?.id);
 
   return (
     <SiteShell socialLinks={socialLinks}>
-      <section className="bg-[#0B2241] text-white py-12 border-b-4 border-[#C8102E]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#FF6B00]">
-            National Leadership | राष्ट्रीय नेतृत्व
-          </span>
-          <h1 className="text-2xl sm:text-4xl font-extrabold mt-1">
-            Party Leadership Directory
-          </h1>
-          <p className="text-sm text-slate-300 mt-2 max-w-2xl">
-            Official verified leadership of Rashtriya Parivartan Party (Akhand Bharat). Only party-approved profiles and designations are displayed.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="National Leadership | राष्ट्रीय नेतृत्व"
+        title="Party Leadership Directory"
+        subtitle="Official verified leadership of Rashtriya Parivartan Party (Akhand Bharat). Only party-approved profiles and designations are displayed."
+        breadcrumb="Leadership"
+        accentColor="red"
+      />
 
       <section className="py-12 max-w-7xl mx-auto px-4 sm:px-6 space-y-12">
         {/* Featured National President Profile */}

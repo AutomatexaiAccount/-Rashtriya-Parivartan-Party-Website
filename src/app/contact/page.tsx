@@ -11,9 +11,9 @@ export const metadata = {
     "Contact Rashtriya Parivartan Party (Akhand Bharat) — National Headquarters Lucknow and Central Office Noida.",
 };
 
-export default function ContactPage() {
-  const socialLinks = getSocialLinks();
-  const settings = getSiteSettingsMap();
+export default async function ContactPage() {
+  const socialLinks = await getSocialLinks();
+  const settings = await getSiteSettingsMap();
 
   return (
     <SiteShell socialLinks={socialLinks}>

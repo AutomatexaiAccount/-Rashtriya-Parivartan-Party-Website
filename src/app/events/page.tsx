@@ -11,9 +11,9 @@ export const metadata = {
     "Upcoming and past events, conferences, and public programmes of Rashtriya Parivartan Party (Akhand Bharat).",
 };
 
-export default function EventsPage() {
-  const socialLinks = getSocialLinks();
-  const events = getPublishedEvents();
+export default async function EventsPage() {
+  const socialLinks = await getSocialLinks();
+  const events = await getPublishedEvents();
 
   return (
     <SiteShell socialLinks={socialLinks}>

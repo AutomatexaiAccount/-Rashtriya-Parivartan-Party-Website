@@ -488,56 +488,88 @@ export function HomeClient({
         </div>
       </section>
 
-      {/* 7. Join the Party CTA Section */}
-      <section className="py-14 sm:py-16 bg-gradient-to-r from-[#FF6B00] via-[#C8102E] to-[#0B2241] text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col lg:flex-row items-center justify-between gap-8">
-          <div className="max-w-2xl space-y-3">
-            <div className="inline-flex items-center gap-1.5 bg-white/15 px-3 py-1 rounded-full text-xs font-bold">
-              <UserPlus className="w-3.5 h-3.5" />
-              <span>{t("Membership Drive", "सदस्यता अभियान")}</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold">
-              {t(
-                "Become a Member of Rashtriya Parivartan Party (Akhand Bharat)",
-                "राष्ट्रीय परिवर्तन पार्टी (अखंड भारत) के सदस्य बनें"
-              )}
-            </h2>
-            <p className="text-sm text-white/90">
-              {t(
-                "Join the movement for Rashtra Hit, Jan Hit, Samajik Nyay, and Samriddh Bharat. Submit your membership application online and receive a unique application number.",
-                "राष्ट्र हित, जन हित, सामाजिक न्याय और समृद्ध भारत के आंदोलन से जुड़ें। ऑनलाइन सदस्यता आवेदन करें और विशिष्ट आवेदन संख्या प्राप्त करें।"
-              )}
-            </p>
-            <div className="flex flex-wrap gap-3 pt-2 text-xs font-bold">
-              <span className="inline-flex items-center gap-1 bg-white/15 px-3 py-1.5 rounded-md">
-                <CheckCircle2 className="w-3.5 h-3.5 text-amber-200" />
-                {t("Primary: ₹100 / year", "प्राथमिक: ₹100 / वर्ष")}
-              </span>
-              <span className="inline-flex items-center gap-1 bg-white/15 px-3 py-1.5 rounded-md">
-                <CheckCircle2 className="w-3.5 h-3.5 text-amber-200" />
-                {t("Active: ₹500 / year", "सक्रिय: ₹500 / वर्ष")}
-              </span>
-              <span className="inline-flex items-center gap-1 bg-white/15 px-3 py-1.5 rounded-md">
-                <CheckCircle2 className="w-3.5 h-3.5 text-amber-200" />
-                {t("Lifetime: ₹11,000", "आजीवन: ₹11,000")}
-              </span>
+      {/* 7. Join the Party CTA Section (BJP.org "JOIN THE JOURNEY" style) */}
+      <section className="relative py-16 sm:py-20 bg-[#111827] text-white overflow-hidden">
+        <div className="pointer-events-none hidden lg:block absolute -right-16 top-1/2 -translate-y-1/2 w-[380px] h-[380px] opacity-10">
+          <Image src="/images/party-logo.png" alt="" fill className="object-contain" />
+        </div>
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-10">
+          <div className="lg:col-span-4 flex justify-center">
+            <div className="relative w-44 h-44 sm:w-52 sm:h-52 rounded-full bg-white p-3 shadow-2xl ring-8 ring-[#FF6B00]/25">
+              <Image
+                src="/images/party-logo.png"
+                alt="Official Red Rose Emblem"
+                fill
+                className="object-contain p-3"
+              />
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-3 shrink-0">
-            <Link
-              href="/join"
-              className="bg-white text-[#0B2241] hover:bg-amber-50 font-extrabold text-sm px-6 py-3.5 rounded-lg shadow-xl text-center transition-colors"
-            >
-              {t("Apply for Membership", "सदस्यता के लिए आवेदन करें")}
-            </Link>
-            <Link
-              href="/join#status"
-              className="bg-[#0B2241]/60 hover:bg-[#0B2241] border border-white/30 text-white font-bold text-sm px-6 py-3.5 rounded-lg text-center transition-colors flex items-center justify-center gap-1.5"
-            >
-              <ShieldCheck className="w-4 h-4" />
-              <span>{t("Track Application", "आवेदन स्थिति देखें")}</span>
-            </Link>
+          <div className="lg:col-span-8 space-y-4">
+            <div className="inline-flex items-center gap-1.5 bg-white/10 px-3 py-1 rounded-full text-xs font-bold text-amber-300">
+              <UserPlus className="w-3.5 h-3.5" />
+              <span>{t("Membership Drive", "सदस्यता अभियान")}</span>
+            </div>
+
+            <h2 className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-white">
+              {t("JOIN THE JOURNEY", "परिवर्तन यात्रा से जुड़ें")}
+            </h2>
+            <p className="text-base sm:text-lg font-medium text-slate-200">
+              {t("Be the change you want to see.", "वह बदलाव बनें जो आप देखना चाहते हैं।")}
+            </p>
+            <p className="text-sm text-slate-300 max-w-2xl leading-relaxed">
+              {t(
+                "Join Rashtriya Parivartan Party (Akhand Bharat) for Rashtra Hit, Jan Hit, Samajik Nyay, and Samriddh Bharat. Submit your membership application online and receive a unique application number.",
+                "राष्ट्र हित, जन हित, सामाजिक न्याय और समृद्ध भारत के लिए राष्ट्रीय परिवर्तन पार्टी (अखंड भारत) से जुड़ें। ऑनलाइन सदस्यता आवेदन करें और विशिष्ट आवेदन संख्या प्राप्त करें।"
+              )}
+            </p>
+
+            <div className="flex flex-wrap gap-2.5 pt-1 text-xs font-bold">
+              <span className="inline-flex items-center gap-1 bg-white/10 px-3 py-1.5 rounded-md">
+                <CheckCircle2 className="w-3.5 h-3.5 text-amber-300" />
+                {t("Primary: ₹100 / year", "प्राथमिक: ₹100 / वर्ष")}
+              </span>
+              <span className="inline-flex items-center gap-1 bg-white/10 px-3 py-1.5 rounded-md">
+                <CheckCircle2 className="w-3.5 h-3.5 text-amber-300" />
+                {t("Active: ₹500 / year", "सक्रिय: ₹500 / वर्ष")}
+              </span>
+              <span className="inline-flex items-center gap-1 bg-white/10 px-3 py-1.5 rounded-md">
+                <CheckCircle2 className="w-3.5 h-3.5 text-amber-300" />
+                {t("Lifetime: ₹11,000", "आजीवन: ₹11,000")}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-3 max-w-xl">
+              <Link
+                href="/join#membership-form"
+                className="py-3.5 px-4 bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider rounded-md shadow-lg text-center transition-transform hover:-translate-y-0.5"
+              >
+                {t("Join as Volunteer", "स्वयंसेवक बनें")}
+              </Link>
+              <Link
+                href="/join"
+                className="py-3.5 px-4 bg-[#E11D48] hover:bg-[#BE123C] text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider rounded-md shadow-lg text-center transition-transform hover:-translate-y-0.5"
+              >
+                {t("Become a Member", "सदस्य बनें")}
+              </Link>
+              <Link
+                href="/donation"
+                className="py-3.5 px-4 bg-[#FF6B00] hover:bg-[#e05e00] text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider rounded-md shadow-lg text-center transition-transform hover:-translate-y-0.5 flex items-center justify-center gap-1.5"
+              >
+                <span>{t("Make a Donation", "सहयोग करें")}</span>
+              </Link>
+            </div>
+
+            <div className="pt-1">
+              <Link
+                href="/join#status"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-300 hover:text-white transition-colors"
+              >
+                <ShieldCheck className="w-4 h-4" />
+                <span>{t("Already applied? Track Application Status →", "पहले से आवेदन किया है? स्थिति जाँचें →")}</span>
+              </Link>
+            </div>
           </div>
         </div>
       </section>

@@ -6,6 +6,7 @@ import Image from "next/image";
 import { Calendar, Clock, MapPin, ArrowRight, Info } from "lucide-react";
 import type { PartyEvent } from "@/lib/types";
 import { useLanguage } from "@/lib/i18n";
+import { PageHero } from "./PageHero";
 
 const CATEGORIES = [
   { key: "all", en: "All Events", hi: "सभी कार्यक्रम" },
@@ -32,16 +33,16 @@ export function EventsClient({ events }: { events: PartyEvent[] }) {
 
   return (
     <div>
-      <section className="bg-[#0B2241] text-white py-12 border-b-4 border-[#138808]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#FF6B00]">
-            {t("Events & Activities", "कार्यक्रम एवं गतिविधियाँ")}
-          </span>
-          <h1 className="text-2xl sm:text-4xl font-extrabold mt-1">
-            {t("Party Events, Conferences & Public Programmes", "दल के कार्यक्रम, अधिवेशन एवं जन-संपर्क")}
-          </h1>
-        </div>
-      </section>
+      <PageHero
+        eyebrow={t("Events & Activities", "कार्यक्रम एवं गतिविधियाँ")}
+        title={t("Party Events, Conferences & Public Programmes", "दल के कार्यक्रम, अधिवेशन एवं जन-संपर्क")}
+        subtitle={t(
+          "Explore upcoming and past national conferences, state meetings, district programmes, and public outreach.",
+          "आगामी एवं विगत राष्ट्रीय अधिवेशन, प्रदेश बैठकें, जिला कार्यक्रम और जन-संपर्क अभियान देखें।"
+        )}
+        breadcrumb={t("Events", "कार्यक्रम")}
+        accentColor="green"
+      />
 
       <section className="py-10 max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

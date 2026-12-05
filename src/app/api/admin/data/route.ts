@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 import { getDb, logActivity } from "@/lib/db";
 import { ensureSeeded } from "@/lib/seed";
+import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase";
+import { ensureSupabaseSeeded, logSupabaseActivity } from "@/lib/supabase-seed";
 
 function slugify(input: string): string {
   return (
@@ -19,6 +21,70 @@ export async function GET() {
   const session = await getAdminSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  if (isSupabaseConfigured()) {
+    await ensureSupabaseSeeded();
+    const sb = getSupabaseAdmin();
+    const [
+      banners,
+      leaders,
+      states,
+      news,
+      events,
+      gallery,
+      constitution,
+      memberships,
+      enquiries,
+      pages,
+      settingsRows,
+      logs,
+    ] = await Promise.all([
+      sb.from("banners").select("*").order("sort_order").order("id", { ascending: false }),
+      sb.from("leaders").select("*").order("sort_order").order("id", { ascending: false }),
+      sb.from("states").select("*").order("name_en"),
+      sb.from("news").select("*").order("published_date", { ascending: false }).order("id", { ascending: false }),
+      sb.from("events").select("*").order("event_date", { ascending: false }).order("id", { ascending: false }),
+      sb.from("gallery").select("*").order("id", { ascending: false }),
+      sb.from("constitution_chapters").select("*").order("chapter_number"),
+      sb.from("membership_applications").select("*").order("id", { ascending: false }),
+      sb.from("contact_enquiries").select("*").order("id", { ascending: false }),
+      sb.from("pages").select("*").order("slug"),
+      sb.from("site_settings").select("key, value"),
+      sb.from("activity_logs").select("*").order("id", { ascending: false }).limit(50),
+    ]);
+
+    const settings = Object.fromEntries(
+      (settingsRows.data || []).map((r) => [r.key, r.value])
+    );
+    const memberList = memberships.data || [];
+
+    return NextResponse.json({
+      user: session,
+      backend: "supabase",
+      stats: {
+        banners: (banners.data || []).length,
+        leaders: (leaders.data || []).length,
+        news: (news.data || []).length,
+        events: (events.data || []).length,
+        gallery: (gallery.data || []).length,
+        memberships: memberList.length,
+        pendingMemberships: memberList.filter((m) => m.status === "pending").length,
+        enquiries: (enquiries.data || []).length,
+      },
+      banners: banners.data || [],
+      leaders: leaders.data || [],
+      states: states.data || [],
+      news: news.data || [],
+      events: events.data || [],
+      gallery: gallery.data || [],
+      constitution: constitution.data || [],
+      memberships: memberList,
+      enquiries: enquiries.data || [],
+      pages: pages.data || [],
+      settings,
+      logs: logs.data || [],
+    });
   }
 
   ensureSeeded();
@@ -50,6 +116,7 @@ export async function GET() {
 
   return NextResponse.json({
     user: session,
+    backend: "sqlite",
     stats: {
       banners: banners.length,
       leaders: leaders.length,
@@ -83,8 +150,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  ensureSeeded();
-  const db = getDb();
   const body = await req.json();
   const { entity, action, payload } = body as {
     entity: string;
@@ -93,6 +158,219 @@ export async function POST(req: NextRequest) {
   };
 
   try {
+    if (isSupabaseConfigured()) {
+      await ensureSupabaseSeeded();
+      const sb = getSupabaseAdmin();
+
+      if (entity === "banner") {
+        if (action === "create") {
+          const { data } = await sb
+            .from("banners")
+            .insert({
+              title_en: String(payload.title_en || ""),
+              title_hi: String(payload.title_hi || ""),
+              subtitle_en: String(payload.subtitle_en || ""),
+              subtitle_hi: String(payload.subtitle_hi || ""),
+              cta_label_en: String(payload.cta_label_en || "Know Our Party"),
+              cta_label_hi: String(payload.cta_label_hi || "दल को जानें"),
+              cta_href: String(payload.cta_href || "/about"),
+              image_url: String(payload.image_url || "/images/president-banner.jpeg"),
+              sort_order: Number(payload.sort_order || 0),
+              is_published: payload.is_published ? 1 : 0,
+            })
+            .select("id")
+            .single();
+          await logSupabaseActivity(session.email, "CREATE", "banner", String(data?.id || ""));
+        } else if (action === "delete") {
+          await sb.from("banners").delete().eq("id", Number(payload.id));
+          await logSupabaseActivity(session.email, "DELETE", "banner", String(payload.id));
+        }
+        return NextResponse.json({ success: true });
+      }
+
+      if (entity === "leader") {
+        if (action === "create") {
+          const { data } = await sb
+            .from("leaders")
+            .insert({
+              name_en: String(payload.name_en || ""),
+              name_hi: String(payload.name_hi || ""),
+              designation_en: String(payload.designation_en || ""),
+              designation_hi: String(payload.designation_hi || ""),
+              category: String(payload.category || "national_office_bearer"),
+              level: String(payload.level || "national"),
+              state_name: String(payload.state_name || ""),
+              district_name: String(payload.district_name || ""),
+              assembly_name: String(payload.assembly_name || ""),
+              bio_en: String(payload.bio_en || ""),
+              bio_hi: String(payload.bio_hi || ""),
+              photo_url: String(payload.photo_url || "/images/party-logo.png"),
+              is_verified: 1,
+              is_published: payload.is_published ? 1 : 0,
+              sort_order: Number(payload.sort_order || 10),
+            })
+            .select("id")
+            .single();
+          await logSupabaseActivity(session.email, "CREATE", "leader", String(data?.id || ""), String(payload.name_en || ""));
+        } else if (action === "delete") {
+          await sb.from("leaders").delete().eq("id", Number(payload.id));
+          await logSupabaseActivity(session.email, "DELETE", "leader", String(payload.id));
+        }
+        return NextResponse.json({ success: true });
+      }
+
+      if (entity === "news") {
+        if (action === "create") {
+          const slug = slugify(String(payload.title_en || "article"));
+          const { data } = await sb
+            .from("news")
+            .insert({
+              slug,
+              type: String(payload.type || "press_release"),
+              title_en: String(payload.title_en || ""),
+              title_hi: String(payload.title_hi || ""),
+              summary_en: String(payload.summary_en || ""),
+              summary_hi: String(payload.summary_hi || ""),
+              content_en: String(payload.content_en || ""),
+              content_hi: String(payload.content_hi || ""),
+              image_url: String(payload.image_url || "/images/president-banner.jpeg"),
+              document_url: String(payload.document_url || ""),
+              published_date: String(payload.published_date || new Date().toISOString().slice(0, 10)),
+              is_published: payload.is_published ? 1 : 0,
+            })
+            .select("id")
+            .single();
+          await logSupabaseActivity(session.email, "CREATE", "news", String(data?.id || ""), String(payload.title_en || ""));
+        } else if (action === "delete") {
+          await sb.from("news").delete().eq("id", Number(payload.id));
+          await logSupabaseActivity(session.email, "DELETE", "news", String(payload.id));
+        }
+        return NextResponse.json({ success: true });
+      }
+
+      if (entity === "event") {
+        if (action === "create") {
+          const slug = slugify(String(payload.title_en || "event"));
+          const { data } = await sb
+            .from("events")
+            .insert({
+              slug,
+              category: String(payload.category || "national_conference"),
+              title_en: String(payload.title_en || ""),
+              title_hi: String(payload.title_hi || ""),
+              description_en: String(payload.description_en || ""),
+              description_hi: String(payload.description_hi || ""),
+              event_date: String(payload.event_date || new Date().toISOString().slice(0, 10)),
+              event_time: String(payload.event_time || ""),
+              venue_en: String(payload.venue_en || ""),
+              venue_hi: String(payload.venue_hi || ""),
+              cover_image: String(payload.cover_image || "/images/president-banner.jpeg"),
+              is_upcoming: payload.is_upcoming ? 1 : 0,
+              is_published: payload.is_published ? 1 : 0,
+            })
+            .select("id")
+            .single();
+          await logSupabaseActivity(session.email, "CREATE", "event", String(data?.id || ""), String(payload.title_en || ""));
+        } else if (action === "delete") {
+          await sb.from("events").delete().eq("id", Number(payload.id));
+          await logSupabaseActivity(session.email, "DELETE", "event", String(payload.id));
+        }
+        return NextResponse.json({ success: true });
+      }
+
+      if (entity === "gallery") {
+        if (action === "create") {
+          const { data } = await sb
+            .from("gallery")
+            .insert({
+              media_type: String(payload.media_type || "photo"),
+              title_en: String(payload.title_en || ""),
+              title_hi: String(payload.title_hi || ""),
+              caption_en: String(payload.caption_en || ""),
+              caption_hi: String(payload.caption_hi || ""),
+              media_url: String(payload.media_url || ""),
+              event_date: String(payload.event_date || new Date().toISOString().slice(0, 10)),
+              is_published: 1,
+            })
+            .select("id")
+            .single();
+          await logSupabaseActivity(session.email, "CREATE", "gallery", String(data?.id || ""));
+        } else if (action === "delete") {
+          await sb.from("gallery").delete().eq("id", Number(payload.id));
+          await logSupabaseActivity(session.email, "DELETE", "gallery", String(payload.id));
+        }
+        return NextResponse.json({ success: true });
+      }
+
+      if (entity === "membership" && action === "update") {
+        await sb
+          .from("membership_applications")
+          .update({
+            status: String(payload.status || "pending"),
+            admin_notes: String(payload.admin_notes || ""),
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", Number(payload.id));
+        await logSupabaseActivity(session.email, "UPDATE", "membership", String(payload.id), `Status -> ${payload.status}`);
+        return NextResponse.json({ success: true });
+      }
+
+      if (entity === "enquiry" && action === "update") {
+        await sb
+          .from("contact_enquiries")
+          .update({ status: String(payload.status || "reviewed") })
+          .eq("id", Number(payload.id));
+        await logSupabaseActivity(session.email, "UPDATE", "enquiry", String(payload.id));
+        return NextResponse.json({ success: true });
+      }
+
+      if (entity === "state" && action === "update") {
+        await sb
+          .from("states")
+          .update({
+            office_address: String(payload.office_address || ""),
+            contact_phone: String(payload.contact_phone || ""),
+            contact_email: String(payload.contact_email || ""),
+            status: String(payload.status || "pending_setup"),
+          })
+          .eq("id", Number(payload.id));
+        await logSupabaseActivity(session.email, "UPDATE", "state", String(payload.id));
+        return NextResponse.json({ success: true });
+      }
+
+      if (entity === "page" && action === "update") {
+        await sb
+          .from("pages")
+          .update({
+            title_en: String(payload.title_en || ""),
+            title_hi: String(payload.title_hi || ""),
+            content_en: String(payload.content_en || ""),
+            content_hi: String(payload.content_hi || ""),
+            updated_at: new Date().toISOString(),
+          })
+          .eq("slug", String(payload.slug || ""));
+        await logSupabaseActivity(session.email, "UPDATE", "page", String(payload.slug));
+        return NextResponse.json({ success: true });
+      }
+
+      if (entity === "settings" && action === "update") {
+        const upserts = Object.entries(payload).map(([k, v]) => ({
+          key: k,
+          value: String(v ?? ""),
+          updated_at: new Date().toISOString(),
+        }));
+        await sb.from("site_settings").upsert(upserts, { onConflict: "key" });
+        await logSupabaseActivity(session.email, "UPDATE", "settings", "site_settings");
+        return NextResponse.json({ success: true });
+      }
+
+      return NextResponse.json({ error: "Unsupported operation." }, { status: 400 });
+    }
+
+    // Local SQLite fallback
+    ensureSeeded();
+    const db = getDb();
+
     if (entity === "banner") {
       if (action === "create") {
         const res = db
@@ -244,13 +522,7 @@ export async function POST(req: NextRequest) {
         String(payload.admin_notes || ""),
         Number(payload.id)
       );
-      logActivity(
-        session.email,
-        "UPDATE",
-        "membership",
-        String(payload.id),
-        `Status -> ${payload.status}`
-      );
+      logActivity(session.email, "UPDATE", "membership", String(payload.id), `Status -> ${payload.status}`);
       return NextResponse.json({ success: true });
     }
 
@@ -308,4 +580,3 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Operation failed." }, { status: 500 });
   }
 }
-

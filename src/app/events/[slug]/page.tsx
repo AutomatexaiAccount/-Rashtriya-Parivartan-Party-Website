@@ -14,10 +14,10 @@ export default async function EventDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const event = getEventBySlug(slug);
+  const event = await getEventBySlug(slug);
   if (!event) notFound();
 
-  const socialLinks = getSocialLinks();
+  const socialLinks = await getSocialLinks();
 
   return (
     <SiteShell socialLinks={socialLinks}>

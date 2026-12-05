@@ -200,8 +200,8 @@ export function SiteHeader() {
       <div className="bg-white border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
           {/* Left: Official Party Logo & Name */}
-          <Link href="/" className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 group">
-            <div className="relative w-10 h-10 sm:w-14 sm:h-14 rounded-full overflow-hidden border border-slate-200 bg-white shadow-sm shrink-0 group-hover:scale-105 transition-transform">
+          <Link href="/" className="flex items-center gap-2 sm:gap-2.5 shrink-0 group">
+            <div className="relative w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden border border-slate-200 bg-white shadow-sm shrink-0 group-hover:scale-105 transition-transform">
               <Image
                 src="/images/party-logo.png"
                 alt="Rashtriya Parivartan Party (Akhand Bharat) Official Logo"
@@ -210,12 +210,12 @@ export function SiteHeader() {
                 priority
               />
             </div>
-            <div className="leading-tight min-w-0">
-              <div className="text-[13px] sm:text-base lg:text-lg font-extrabold text-[#0B2241] tracking-tight truncate">
+            <div className="leading-tight">
+              <div className="text-[13px] sm:text-[15px] font-extrabold text-[#0B2241] tracking-tight whitespace-nowrap">
                 राष्ट्रीय परिवर्तन पार्टी{" "}
                 <span className="text-[#C8102E]">(अखंड भारत)</span>
               </div>
-              <div className="text-[10px] sm:text-xs font-semibold text-slate-600 truncate">
+              <div className="text-[10px] sm:text-[11px] font-semibold text-slate-600 whitespace-nowrap">
                 Rashtriya Parivartan Party (Akhand Bharat)
               </div>
             </div>
@@ -224,7 +224,7 @@ export function SiteHeader() {
           {/* Right: Desktop Navigation */}
           <nav
             aria-label="Primary Navigation"
-            className="hidden xl:flex items-center gap-1 text-[13px] font-semibold text-slate-800"
+            className="hidden xl:flex items-center gap-0.5 text-[12px] font-semibold text-slate-800"
           >
             <Link
               href="/"

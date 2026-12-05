@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { ensureSeeded } from "@/lib/seed";
+import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase";
+import { ensureSupabaseSeeded } from "@/lib/supabase-seed";
 
 export async function POST(req: NextRequest) {
   try {
-    ensureSeeded();
     const body = await req.json();
 
     const name = String(body.name || "").trim();
@@ -21,11 +22,20 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const db = getDb();
-    db.prepare(`
-      INSERT INTO contact_enquiries (name, email, phone, state, subject, message, status)
-      VALUES (?, ?, ?, ?, ?, ?, 'new')
-    `).run(name, email, phone, state, subject, message);
+    if (isSupabaseConfigured()) {
+      await ensureSupabaseSeeded();
+      const { error } = await getSupabaseAdmin()
+        .from("contact_enquiries")
+        .insert({ name, email, phone, state, subject, message, status: "new" });
+      if (error) throw error;
+    } else {
+      ensureSeeded();
+      const db = getDb();
+      db.prepare(`
+        INSERT INTO contact_enquiries (name, email, phone, state, subject, message, status)
+        VALUES (?, ?, ?, ?, ?, ?, 'new')
+      `).run(name, email, phone, state, subject, message);
+    }
 
     return NextResponse.json({ success: true }, { status: 201 });
   } catch (err) {
@@ -36,4 +46,3 @@ export async function POST(req: NextRequest) {
     );
   }
 }
-

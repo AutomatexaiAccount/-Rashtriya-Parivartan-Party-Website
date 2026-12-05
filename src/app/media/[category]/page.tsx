@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { SiteShell } from "@/components/SiteShell";
+import { PageHero } from "@/components/PageHero";
 import { getGalleryItems, getPublishedNews, getSocialLinks } from "@/lib/queries";
 import { ArrowRight, Calendar, Camera, Video, FileText, Info } from "lucide-react";
 
@@ -33,22 +34,19 @@ export default async function MediaCategoryPage({
   const meta = CATEGORY_MAP[category];
   if (!meta) notFound();
 
-  const socialLinks = getSocialLinks();
-  const galleryItems = meta.isGallery ? getGalleryItems(meta.isGallery) : [];
-  const newsItems = !meta.isGallery ? getPublishedNews(meta.dbType) : [];
+  const socialLinks = await getSocialLinks();
+  const galleryItems = meta.isGallery ? await getGalleryItems(meta.isGallery) : [];
+  const newsItems = !meta.isGallery ? await getPublishedNews(meta.dbType) : [];
 
   return (
     <SiteShell socialLinks={socialLinks}>
-      <section className="bg-[#0B2241] text-white py-12 border-b-4 border-[#C8102E]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#FF6B00]">
-            Media Resources | मीडिया संसाधन
-          </span>
-          <h1 className="text-2xl sm:text-4xl font-extrabold mt-1">
-            {meta.en} <span className="text-amber-300 font-bold">/ {meta.hi}</span>
-          </h1>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="Media Resources | मीडिया संसाधन"
+        title={`${meta.en} / ${meta.hi}`}
+        subtitle="Official press releases, news updates, speeches, interviews, publications, and media galleries."
+        breadcrumb={meta.en}
+        accentColor="red"
+      />
 
       {/* Media Sub-navigation Strip */}
       <div className="bg-slate-100 border-b border-slate-200 overflow-x-auto">

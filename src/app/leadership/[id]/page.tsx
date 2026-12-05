@@ -14,13 +14,13 @@ export default async function LeaderProfilePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const leader = getLeaderById(Number(id));
+  const leader = await getLeaderById(Number(id));
   if (!leader) notFound();
 
-  const socialLinks = getSocialLinks();
-  const announcements = getPublishedNews("announcement").slice(0, 3);
-  const speeches = getPublishedNews("speech").slice(0, 3);
-  const events = getPublishedEvents().slice(0, 2);
+  const socialLinks = await getSocialLinks();
+  const announcements = (await getPublishedNews("announcement")).slice(0, 3);
+  const speeches = (await getPublishedNews("speech")).slice(0, 3);
+  const events = (await getPublishedEvents()).slice(0, 2);
 
   return (
     <SiteShell socialLinks={socialLinks}>

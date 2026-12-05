@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import { BookOpen, ChevronDown, Download, Search, AlertTriangle } from "lucide-react";
 import type { ConstitutionArticle, ConstitutionChapter } from "@/lib/types";
 import { useLanguage } from "@/lib/i18n";
+import { PageHero } from "./PageHero";
 
 export function ConstitutionClient({
   chapters,
@@ -52,46 +53,39 @@ export function ConstitutionClient({
 
   return (
     <div>
-      <section className="bg-[#0B2241] text-white py-12 border-b-4 border-[#138808]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-[#FF6B00]">
-              {t("Official Governance Document", "आधिकारिक संवैधानिक दस्तावेज़")}
-            </span>
-            <h1 className="text-2xl sm:text-4xl font-extrabold mt-1">
-              {t(
-                "Constitution of Rashtriya Parivartan Party (Akhand Bharat)",
-                "राष्ट्रीय परिवर्तन पार्टी (अखंड भारत) का संविधान"
-              )}
-            </h1>
-            <p className="text-sm text-slate-300 mt-2 max-w-2xl">
-              {t(
-                "Organized chapter-wise and article-wise. Incomplete provisions and Article 28 remain marked pending until the complete approved text is supplied by the party.",
-                "अध्याय-वार एवं अनुच्छेद-वार व्यवस्थित। अनुच्छेद 28 तथा अन्य अपूर्ण प्रावधान दल द्वारा पूर्ण स्वीकृत पाठ उपलब्ध कराए जाने तक लंबित चिह्नित रहेंगे।"
-              )}
-            </p>
-          </div>
-
-          {pdfUrl ? (
+      <PageHero
+        eyebrow={t("Official Governance Document", "आधिकारिक संवैधानिक दस्तावेज़")}
+        title={t(
+          "Constitution of Rashtriya Parivartan Party (Akhand Bharat)",
+          "राष्ट्रीय परिवर्तन पार्टी (अखंड भारत) का संविधान"
+        )}
+        subtitle={t(
+          "Organized chapter-wise and article-wise. Incomplete provisions and Article 28 remain marked pending until the complete approved text is supplied by the party.",
+          "अध्याय-वार एवं अनुच्छेद-वार व्यवस्थित। अनुच्छेद 28 तथा अन्य अपूर्ण प्रावधान दल द्वारा पूर्ण स्वीकृत पाठ उपलब्ध कराए जाने तक लंबित चिह्नित रहेंगे।"
+        )}
+        breadcrumb={t("Party Constitution", "दल का संविधान")}
+        accentColor="green"
+        rightSlot={
+          pdfUrl ? (
             <a
               href={pdfUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-[#FF6B00] hover:bg-[#e05e00] text-white text-sm font-bold px-5 py-3 rounded-lg shrink-0"
+              className="inline-flex items-center gap-2 bg-[#FF6B00] hover:bg-[#e05e00] text-white text-sm font-bold px-5 py-3 rounded-xl shadow-lg"
             >
               <Download className="w-4 h-4" />
               <span>{t("Download Approved PDF", "स्वीकृत पीडीएफ डाउनलोड करें")}</span>
             </a>
           ) : (
-            <div className="bg-white/10 border border-white/20 rounded-lg px-4 py-3 text-xs text-amber-200 max-w-xs">
+            <div className="bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-xs text-amber-200 max-w-xs">
               {t(
                 "PDF Download will be enabled once the party uploads the signed Constitution PDF in the Admin Dashboard.",
                 "एडमिन डैशबोर्ड में हस्ताक्षरित संविधान पीडीएफ अपलोड होने पर डाउनलोड उपलब्ध होगा।"
               )}
             </div>
-          )}
-        </div>
-      </section>
+          )
+        }
+      />
 
       <section className="py-10 max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Sidebar Chapter Navigation */}

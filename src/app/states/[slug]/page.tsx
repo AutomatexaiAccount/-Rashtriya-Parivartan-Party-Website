@@ -20,15 +20,15 @@ export default async function StateDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const state = getStateBySlug(slug);
+  const state = await getStateBySlug(slug);
   if (!state) notFound();
 
-  const socialLinks = getSocialLinks();
-  const stateLeaders = getVerifiedLeaders().filter(
+  const socialLinks = await getSocialLinks();
+  const stateLeaders = (await getVerifiedLeaders()).filter(
     (l) => l.state_name.toLowerCase() === state.name_en.toLowerCase()
   );
-  const news = getPublishedNews().slice(0, 3);
-  const events = getPublishedEvents().slice(0, 3);
+  const news = (await getPublishedNews()).slice(0, 3);
+  const events = (await getPublishedEvents()).slice(0, 3);
 
   return (
     <SiteShell socialLinks={socialLinks}>

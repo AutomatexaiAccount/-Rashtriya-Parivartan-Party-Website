@@ -23,10 +23,10 @@ export default async function SearchPage({
 }) {
   const { q = "" } = await searchParams;
   const query = q.trim().toLowerCase();
-  const socialLinks = getSocialLinks();
+  const socialLinks = await getSocialLinks();
 
   const leaders = query
-    ? getVerifiedLeaders().filter(
+    ? (await getVerifiedLeaders()).filter(
         (l) =>
           l.name_en.toLowerCase().includes(query) ||
           l.name_hi.toLowerCase().includes(query) ||
@@ -36,7 +36,7 @@ export default async function SearchPage({
     : [];
 
   const states = query
-    ? getAllStates().filter(
+    ? (await getAllStates()).filter(
         (s) =>
           s.name_en.toLowerCase().includes(query) ||
           s.name_hi.toLowerCase().includes(query)
@@ -44,7 +44,7 @@ export default async function SearchPage({
     : [];
 
   const news = query
-    ? getPublishedNews().filter(
+    ? (await getPublishedNews()).filter(
         (n) =>
           n.title_en.toLowerCase().includes(query) ||
           n.title_hi.toLowerCase().includes(query) ||
@@ -53,7 +53,7 @@ export default async function SearchPage({
     : [];
 
   const events = query
-    ? getPublishedEvents().filter(
+    ? (await getPublishedEvents()).filter(
         (e) =>
           e.title_en.toLowerCase().includes(query) ||
           e.title_hi.toLowerCase().includes(query) ||

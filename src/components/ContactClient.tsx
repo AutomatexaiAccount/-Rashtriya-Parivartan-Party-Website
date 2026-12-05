@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
-import { MapPin, Mail, Phone, Send, CheckCircle2 } from "lucide-react";
+import { MapPin, Mail, Phone, Send, CheckCircle2, X } from "lucide-react";
 import { FacebookIcon, InstagramIcon, YoutubeIcon, TwitterXIcon } from "./BrandIcons";
 import { useLanguage } from "@/lib/i18n";
+import { PageHero } from "./PageHero";
 
 export function ContactClient({
   settings,
@@ -49,16 +50,16 @@ export function ContactClient({
 
   return (
     <div>
-      <section className="bg-[#0B2241] text-white py-12 border-b-4 border-[#FF6B00]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#FF6B00]">
-            {t("Contact Us", "संपर्क करें")}
-          </span>
-          <h1 className="text-2xl sm:text-4xl font-extrabold mt-1">
-            {t("National Headquarters & Central Office", "राष्ट्रीय मुख्यालय एवं केंद्रीय कार्यालय")}
-          </h1>
-        </div>
-      </section>
+      <PageHero
+        eyebrow={t("Contact Us", "संपर्क करें")}
+        title={t("National Headquarters & Central Office", "राष्ट्रीय मुख्यालय एवं केंद्रीय कार्यालय")}
+        subtitle={t(
+          "Reach out to Rashtriya Parivartan Party (Akhand Bharat) for official enquiries, media coordination, and organizational support.",
+          "आधिकारिक पूछताछ, मीडिया समन्वय और संगठनात्मक सहयोग के लिए राष्ट्रीय परिवर्तन पार्टी (अखंड भारत) से संपर्क करें।"
+        )}
+        breadcrumb={t("Contact Us", "संपर्क करें")}
+        accentColor="saffron"
+      />
 
       <section className="py-12 max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Left: Office Info & Socials */}
@@ -304,6 +305,45 @@ export function ContactClient({
           )}
         </div>
       </section>
+
+      {sent && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B2241]/60 backdrop-blur-sm p-4">
+          <div className="relative bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+            <div className="h-1.5 w-full tricolor-accent-line" />
+            <button
+              type="button"
+              onClick={() => setSent(false)}
+              aria-label="Close"
+              className="absolute top-4 right-4 p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+            >
+              <X className="w-4 h-4" />
+            </button>
+            <div className="pt-8 pb-5 px-7 text-center bg-gradient-to-b from-emerald-50/90 to-white">
+              <div className="w-16 h-16 mx-auto rounded-full flex items-center justify-center text-white shadow-lg ring-8 ring-emerald-100 bg-gradient-to-br from-emerald-500 to-[#138808]">
+                <CheckCircle2 className="w-8 h-8" />
+              </div>
+            </div>
+            <div className="px-7 pb-7 text-center space-y-4">
+              <h3 className="text-xl font-extrabold text-[#0B2241]">
+                {t("Enquiry Submitted!", "संदेश सफलतापूर्वक प्राप्त!")}
+              </h3>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                {t(
+                  "Thank you for contacting Rashtriya Parivartan Party (Akhand Bharat). Our team will review your message shortly.",
+                  "राष्ट्रीय परिवर्तन पार्टी (अखंड भारत) से संपर्क करने के लिए धन्यवाद। हमारी टीम शीघ्र ही आपके संदेश की समीक्षा करेगी।"
+                )}
+              </p>
+              <button
+                type="button"
+                onClick={() => setSent(false)}
+                className="w-full py-3 rounded-xl text-sm font-bold bg-gradient-to-r from-[#138808] to-emerald-700 text-white shadow-md"
+              >
+                {t("Done", "ठीक है")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

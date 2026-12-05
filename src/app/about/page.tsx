@@ -11,8 +11,8 @@ export const metadata = {
     "About Rashtriya Parivartan Party (Akhand Bharat) — History, Founder Shri Anendra Kumar Singh, Philosophy, Vision, Mission, and Headquarters.",
 };
 
-export default function AboutPage() {
-  const socialLinks = getSocialLinks();
+export default async function AboutPage() {
+  const socialLinks = await getSocialLinks();
   return (
     <SiteShell socialLinks={socialLinks}>
       <AboutClient />
