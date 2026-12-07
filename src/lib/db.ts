@@ -1,4 +1,4 @@
-import { DatabaseSync } from "node:sqlite";
+import type { DatabaseSync as DatabaseSyncType } from "node:sqlite";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -6,7 +6,7 @@ const DATA_DIR = path.join(process.cwd(), "data");
 const DB_PATH = path.join(DATA_DIR, "rpp.db");
 
 declare global {
-  var __rppDb: DatabaseSync | undefined;
+  var __rppDb: DatabaseSyncType | undefined;
   var __rppInitialized: boolean | undefined;
 }
 
@@ -14,11 +14,15 @@ export function getDbPath(): string {
   return DB_PATH;
 }
 
-export function getDb(): DatabaseSync {
+export function getDb(): DatabaseSyncType {
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
   if (!globalThis.__rppDb) {
+    // Lazy-load node:sqlite so Vercel serverless (which uses Supabase) never fails if node:sqlite is unavailable
+    const { DatabaseSync } = require("node:sqlite") as {
+      DatabaseSync: typeof DatabaseSyncType;
+    };
     globalThis.__rppDb = new DatabaseSync(DB_PATH);
     globalThis.__rppDb.exec("PRAGMA journal_mode = WAL;");
     globalThis.__rppDb.exec("PRAGMA foreign_keys = ON;");
@@ -30,7 +34,7 @@ export function getDb(): DatabaseSync {
   return globalThis.__rppDb;
 }
 
-function initSchema(db: DatabaseSync) {
+function initSchema(db: DatabaseSyncType) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
