@@ -132,7 +132,7 @@ export function SiteFooter() {
                 <li><Link href="/media/latest-news" className="hover:text-[#FF6B00] transition-colors">{t("Latest News", "ताज़ा समाचार")}</Link></li>
                 <li><Link href="/media/speeches" className="hover:text-[#FF6B00] transition-colors">{t("Speeches & Statements", "भाषण एवं वक्तव्य")}</Link></li>
                 <li><Link href="/media/interviews" className="hover:text-[#FF6B00] transition-colors">{t("Interviews", "साक्षात्कार")}</Link></li>
-                <li><Link href="/media/photo-gallery" className="hover:text-[#FF6B00] transition-colors">{t("Photo Gallery", "फोटो गैलरी")}</Link></li>
+                <li><Link href="/gallery" className="hover:text-[#FF6B00] transition-colors">{t("Photo & Media Gallery", "फोटो एवं मीडिया गैलरी")}</Link></li>
                 <li><Link href="/media/video-gallery" className="hover:text-[#FF6B00] transition-colors">{t("Video Gallery", "वीडियो गैलरी")}</Link></li>
                 <li><Link href="/media/publications" className="hover:text-[#FF6B00] transition-colors">{t("Party Publications", "दल के प्रकाशन")}</Link></li>
               </ul>

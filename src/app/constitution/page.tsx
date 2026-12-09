@@ -24,7 +24,7 @@ export default async function ConstitutionPage() {
     <SiteShell socialLinks={socialLinks}>
       <ConstitutionClient
         chapters={chapters}
-        pdfUrl={settings.constitution_pdf_url || ""}
+        pdfUrl={settings.constitution_pdf_url || "/documents/constitution.pdf"}
       />
     </SiteShell>
   );

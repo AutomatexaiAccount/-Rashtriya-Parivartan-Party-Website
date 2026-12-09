@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { BookOpen, ChevronDown, Download, Search, AlertTriangle } from "lucide-react";
+import Link from "next/link";
+import { BookOpen, ChevronDown, Download, Search, AlertTriangle, Printer, BookOpenCheck } from "lucide-react";
 import type { ConstitutionArticle, ConstitutionChapter } from "@/lib/types";
 import { useLanguage } from "@/lib/i18n";
 import { PageHero } from "./PageHero";
@@ -66,24 +67,31 @@ export function ConstitutionClient({
         breadcrumb={t("Party Constitution", "दल का संविधान")}
         accentColor="green"
         rightSlot={
-          pdfUrl ? (
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link
+              href="/constitution/flipbook"
+              className="inline-flex items-center gap-2 bg-gradient-to-r from-[#FF6B00] to-amber-500 hover:brightness-110 text-white text-xs sm:text-sm font-extrabold px-5 py-3 rounded-xl shadow-lg transition-all"
+            >
+              <BookOpenCheck className="w-4 h-4" />
+              <span>{t("View PDF (Interactive FlipBook)", "इंटरैक्टिव फ्लिपबुक देखें")}</span>
+            </Link>
             <a
               href={pdfUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-[#FF6B00] hover:bg-[#e05e00] text-white text-sm font-bold px-5 py-3 rounded-xl shadow-lg"
+              download
+              className="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-bold px-4 py-3 rounded-xl transition-colors"
             >
               <Download className="w-4 h-4" />
-              <span>{t("Download Approved PDF", "स्वीकृत पीडीएफ डाउनलोड करें")}</span>
+              <span>{t("Download PDF", "पीडीएफ डाउनलोड")}</span>
             </a>
-          ) : (
-            <div className="bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-xs text-amber-200 max-w-xs">
-              {t(
-                "PDF Download will be enabled once the party uploads the signed Constitution PDF in the Admin Dashboard.",
-                "एडमिन डैशबोर्ड में हस्ताक्षरित संविधान पीडीएफ अपलोड होने पर डाउनलोड उपलब्ध होगा।"
-              )}
-            </div>
-          )
+            <button
+              type="button"
+              onClick={() => window.open(pdfUrl, "_blank")}
+              className="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-bold px-4 py-3 rounded-xl transition-colors"
+            >
+              <Printer className="w-4 h-4" />
+              <span>{t("Print", "प्रिंट")}</span>
+            </button>
+          </div>
         }
       />
 
@@ -131,6 +139,31 @@ export function ConstitutionClient({
 
         {/* Main Expandable Chapters */}
         <div className="lg:col-span-8 space-y-4">
+          {/* Interactive 3D FlipBook Launch Card */}
+          <div className="bg-gradient-to-r from-[#0B2241] via-[#13315C] to-[#0B2241] text-white rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md border border-slate-200">
+            <div className="space-y-1">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#FF6B00]">
+                {t("3D Book Experience", "3D पुस्तक अनुभव")}
+              </div>
+              <h2 className="text-lg sm:text-xl font-extrabold">
+                {t("Read Constitution in Interactive 3D FlipBook", "संविधान को इंटरैक्टिव 3D फ्लिपबुक में पढ़ें")}
+              </h2>
+              <p className="text-xs text-slate-300">
+                {t(
+                  "Open the full-screen 2-page spread book reader with page-turn controls, zoom/fullscreen, and PDF download.",
+                  "फुल-स्क्रीन 2-पेज ओपन-बुक रीडर में पेज-टर्न, फुलस्क्रीन और पीडीएफ डाउनलोड के साथ पढ़ें।"
+                )}
+              </p>
+            </div>
+            <Link
+              href="/constitution/flipbook"
+              className="shrink-0 inline-flex items-center justify-center gap-2 bg-[#FF6B00] hover:bg-[#e05e00] text-white text-xs sm:text-sm font-extrabold px-5 py-3 rounded-xl shadow-lg transition-colors"
+            >
+              <BookOpenCheck className="w-4 h-4" />
+              <span>{t("Open FlipBook Reader", "फ्लिपबुक खोलें")}</span>
+            </Link>
+          </div>
+
           <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3 text-xs sm:text-sm text-amber-900">
             <AlertTriangle className="w-5 h-5 text-[#FF6B00] shrink-0 mt-0.5" />
             <div>

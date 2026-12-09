@@ -90,8 +90,8 @@ export function SiteHeader() {
             <span className="inline-block w-2 h-2 rounded-full bg-[#FF6B00]" />
             <span>
               {t(
-                "Rashtra Hit | Jan Hit | Samajik Nyay | Samriddh Bharat",
-                "राष्ट्र हित | जन हित | सामाजिक न्याय | समृद्ध भारत"
+                "Nation First, Public Welfare Above All • Rashtra Hit | Jan Hit | Samajik Nyay | Samriddh Bharat",
+                "राष्ट्र प्रथम, जनहित सर्वोपरि • राष्ट्र हित | जन हित | सामाजिक न्याय | समृद्ध भारत"
               )}
             </span>
           </div>
@@ -221,14 +221,14 @@ export function SiteHeader() {
             </div>
           </Link>
 
-          {/* Right: Desktop Navigation */}
+          {/* Right: Desktop Navigation (Single-line clean layout) */}
           <nav
             aria-label="Primary Navigation"
-            className="hidden xl:flex items-center gap-0.5 text-[12px] font-semibold text-slate-800"
+            className="hidden xl:flex items-center gap-0.5 text-[12px] font-semibold text-slate-800 whitespace-nowrap"
           >
             <Link
               href="/"
-              className="px-2.5 py-2 rounded hover:text-[#C8102E] hover:bg-slate-50 transition-colors"
+              className="px-2 py-2 rounded hover:text-[#C8102E] hover:bg-slate-50 transition-colors"
             >
               {t("Home", "मुखपृष्ठ")}
             </Link>
@@ -237,9 +237,9 @@ export function SiteHeader() {
             <div className="relative group">
               <Link
                 href="/about"
-                className="flex items-center gap-1 px-2.5 py-2 rounded hover:text-[#C8102E] hover:bg-slate-50 transition-colors"
+                className="flex items-center gap-0.5 px-2 py-2 rounded hover:text-[#C8102E] hover:bg-slate-50 transition-colors"
               >
-                <span>{t("About Party", "दल परिचय")}</span>
+                <span>{t("About", "दल परिचय")}</span>
                 <ChevronDown className="w-3.5 h-3.5" />
               </Link>
               <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-150 absolute left-0 top-full w-56 bg-white shadow-xl rounded-b-lg border border-slate-200 border-t-2 border-t-[#FF6B00] py-1.5 z-50">
@@ -257,14 +257,14 @@ export function SiteHeader() {
 
             <Link
               href="/organization"
-              className="px-2.5 py-2 rounded hover:text-[#C8102E] hover:bg-slate-50 transition-colors"
+              className="px-2 py-2 rounded hover:text-[#C8102E] hover:bg-slate-50 transition-colors"
             >
               {t("Organization", "संगठन")}
             </Link>
 
             <Link
               href="/leadership"
-              className="px-2.5 py-2 rounded hover:text-[#C8102E] hover:bg-slate-50 transition-colors"
+              className="px-2 py-2 rounded hover:text-[#C8102E] hover:bg-slate-50 transition-colors"
             >
               {t("Leadership", "नेतृत्व")}
             </Link>
@@ -273,9 +273,9 @@ export function SiteHeader() {
             <div className="relative group">
               <button
                 type="button"
-                className="flex items-center gap-1 px-2.5 py-2 rounded hover:text-[#C8102E] hover:bg-slate-50 transition-colors"
+                className="flex items-center gap-0.5 px-2 py-2 rounded hover:text-[#C8102E] hover:bg-slate-50 transition-colors"
               >
-                <span>{t("Media Resources", "मीडिया संसाधन")}</span>
+                <span>{t("Media", "मीडिया")}</span>
                 <ChevronDown className="w-3.5 h-3.5" />
               </button>
               <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-150 absolute left-0 top-full w-60 bg-white shadow-xl rounded-b-lg border border-slate-200 border-t-2 border-t-[#C8102E] py-1.5 z-50">
@@ -293,31 +293,38 @@ export function SiteHeader() {
 
             <Link
               href="/events"
-              className="px-2.5 py-2 rounded hover:text-[#C8102E] hover:bg-slate-50 transition-colors"
+              className="px-2 py-2 rounded hover:text-[#C8102E] hover:bg-slate-50 transition-colors"
             >
               {t("Events", "कार्यक्रम")}
             </Link>
 
             <Link
-              href="/media/publications"
-              className="px-2.5 py-2 rounded hover:text-[#C8102E] hover:bg-slate-50 transition-colors"
+              href="/gallery"
+              className="px-2 py-2 rounded hover:text-[#C8102E] hover:bg-slate-50 transition-colors"
             >
-              {t("Publications", "प्रकाशन")}
+              {t("Gallery", "गैलरी")}
+            </Link>
+
+            <Link
+              href="/constitution"
+              className="px-2 py-2 rounded hover:text-[#C8102E] hover:bg-slate-50 transition-colors"
+            >
+              {t("Constitution", "संविधान")}
             </Link>
 
             <Link
               href="/join"
-              className="ml-1.5 inline-flex items-center gap-1.5 bg-[#FF6B00] hover:bg-[#e05e00] text-white px-3.5 py-2 rounded-md shadow-sm transition-colors"
+              className="ml-1 inline-flex items-center gap-1 bg-[#FF6B00] hover:bg-[#e05e00] text-white px-3 py-2 rounded-md shadow-sm transition-colors"
             >
-              <UserPlus className="w-3.5 h-3.5" />
-              <span>{t("Join Party", "पार्टी से जुड़ें")}</span>
+              <UserPlus className="w-3.5 h-3.5 shrink-0" />
+              <span>{t("Join Party", "जुड़ें")}</span>
             </Link>
 
             <Link
               href="/donation"
-              className="ml-1 inline-flex items-center gap-1 border border-[#138808] text-[#138808] hover:bg-[#138808] hover:text-white px-3 py-1.5 rounded-md transition-colors"
+              className="ml-1 inline-flex items-center gap-1 border border-[#138808] text-[#138808] hover:bg-[#138808] hover:text-white px-2.5 py-1.5 rounded-md transition-colors"
             >
-              <HeartHandshake className="w-3.5 h-3.5" />
+              <HeartHandshake className="w-3.5 h-3.5 shrink-0" />
               <span>{t("Donation", "सहयोग")}</span>
             </Link>
           </nav>
@@ -477,6 +484,14 @@ export function SiteHeader() {
                 className="block py-3 hover:text-[#C8102E]"
               >
                 {t("Events & Activities", "कार्यक्रम एवं गतिविधियाँ")}
+              </Link>
+
+              <Link
+                href="/gallery"
+                onClick={() => setDrawerOpen(false)}
+                className="block py-3 hover:text-[#C8102E]"
+              >
+                {t("Photo & Media Gallery", "फोटो एवं मीडिया गैलरी")}
               </Link>
 
               <Link

@@ -51,6 +51,12 @@ export function LeadershipCarousel({ leaders }: { leaders: Leader[] }) {
             <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0B2241] mt-1">
               {t("National & Organizational Leadership", "राष्ट्रीय एवं संगठनात्मक नेतृत्व")}
             </h2>
+            <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-2xl">
+              {t(
+                "Shri Anendra Kumar Singh, Founder and National President, leads the party with a vision of national service. Full details of the national leadership are available under the Leadership tab.",
+                "संस्थापक एवं राष्ट्रीय अध्यक्ष श्री अनेंद्र कुमार सिंह राष्ट्र सेवा के दृष्टिकोण के साथ दल का नेतृत्व करते हैं। राष्ट्रीय नेतृत्व का पूर्ण विवरण नेतृत्व टैब में उपलब्ध है।"
+              )}
+            </p>
           </div>
 
           <div className="flex items-center gap-2">
