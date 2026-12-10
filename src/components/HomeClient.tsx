@@ -226,7 +226,7 @@ export function HomeClient({
                   </div>
                   <div className="p-2 rounded-xl bg-white/5 hover:bg-white/10 transition-colors">
                     <div className="text-slate-300">{t("Founder & President", "संस्थापक एवं अध्यक्ष")}</div>
-                    <div className="font-bold text-white">Shri Anendra Kumar Singh</div>
+                    <div className="font-bold text-white">{t("Shri Anendra Kumar Singh ‘Krantikari’", "श्री अनेन्द्र कुमार सिंह ‘क्रांतिकारी’")}</div>
                   </div>
                   <div className="p-2 rounded-xl bg-white/5 hover:bg-white/10 transition-colors">
                     <div className="text-slate-300">{t("HQ / Central Office", "मुख्यालय / केंद्रीय कार्यालय")}</div>
@@ -312,6 +312,104 @@ export function HomeClient({
                     <span>{t("Read Party Constitution", "दल का संविधान पढ़ें")}</span>
                   </Link>
                 </div>
+              </div>
+            </div>
+          </Reveal>
+
+          {/* Founder's Message: 'Krantikari' Active Worker Resolution */}
+          <Reveal delay={90}>
+            <div className="bg-gradient-to-r from-[#071529] via-[#0B2241] to-[#13315C] text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-white/15 relative overflow-hidden">
+              <div className="h-1.5 w-full tricolor-accent-line absolute top-0 left-0 right-0" />
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
+                <div className="space-y-2.5 max-w-4xl">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-[#FF6B00] to-[#C8102E] text-white text-[11px] font-extrabold uppercase tracking-wider shadow">
+                    {t("Founder's Message • ‘Krantikari’ Pledge", "संस्थापक का संदेश • ‘क्रांतिकारी’ संकल्प")}
+                  </span>
+                  <h3 className="text-lg sm:text-xl font-extrabold text-amber-300">
+                    {t(
+                      "Shri Anendra Kumar Singh ‘Krantikari’",
+                      "अनेन्द्र कुमार सिंह ‘क्रांतिकारी’"
+                    )}
+                  </h3>
+                  <p className="text-sm sm:text-base text-slate-100 leading-relaxed">
+                    {t(
+                      "“All active party workers will use the title ‘Krantikari’ (Revolutionary) with their names—this will be a true tribute to our real revolutionaries. Now the nation’s Krantikari workers will not only contribute to nation-building, but National Interest Above All and Justice for the Common Citizen will be our mission.”",
+                      "“क्रांतिकारी का मतलब जानते हुए सभी सक्रिय कार्यकर्ता अपने नाम के आगे ‘क्रांतिकारी’ का उपयोग करेंगे—यह हमारे सच्चे क्रांतिकारियों को असली श्रद्धांजलि होगी। अब देश में क्रांतिकारी राष्ट्र निर्माण में न सिर्फ योगदान करेंगे, अपितु राष्ट्र हित सर्वोपरि एवं आम जनता को न्याय हमारा उद्देश्य होगा।”"
+                    )}
+                  </p>
+                </div>
+                <Link
+                  href="/join"
+                  className="shrink-0 inline-flex items-center gap-2 bg-white hover:bg-amber-50 text-[#0B2241] text-xs sm:text-sm font-extrabold px-5 py-3 rounded-xl shadow-lg transition-all"
+                >
+                  <UserPlus className="w-4 h-4 text-[#C8102E]" />
+                  <span>{t("Become an Active Worker", "सक्रिय कार्यकर्ता बनें")}</span>
+                </Link>
+              </div>
+            </div>
+          </Reveal>
+
+          {/* Red Rose Symbol Philosophy & Key Governance Pledges */}
+          <Reveal delay={95}>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="bg-gradient-to-br from-rose-50 via-white to-orange-50/40 border border-rose-200 border-t-4 border-t-[#C8102E] rounded-2xl p-5 space-y-2 shadow-sm hover:shadow-lg transition-all">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#C8102E]">
+                  {t("Red Rose Symbol", "गुलाब का सिंबल")}
+                </span>
+                <h4 className="font-extrabold text-[#0B2241] text-sm">
+                  {t("300m Highway Farming & Rose Exports", "हाईवे के 300 मीटर तक खेती व गुलाब निर्यात")}
+                </h4>
+                <p className="text-xs text-slate-700 leading-relaxed">
+                  {t(
+                    "No construction within 300m on either side of newly built highways—reserved for farming, with roses planted on central dividers for export.",
+                    "नए हाईवे के दोनों ओर 300 मीटर तक कोई निर्माण नहीं—किसान खेती करेंगे और बीच के डिवाइडर पर गुलाब लगाकर निर्यात किया जाएगा।"
+                  )}
+                </p>
+              </div>
+
+              <div className="bg-gradient-to-br from-orange-50 via-white to-amber-50/40 border border-orange-200 border-t-4 border-t-[#FF6B00] rounded-2xl p-5 space-y-2 shadow-sm hover:shadow-lg transition-all">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#FF6B00]">
+                  {t("Worker Culture", "कार्यकर्ता संस्कार")}
+                </span>
+                <h4 className="font-extrabold text-[#0B2241] text-sm">
+                  {t("Rose in Every Home & No Garlands", "हर घर गुलाब एवं माला-रहित सम्मान")}
+                </h4>
+                <p className="text-xs text-slate-700 leading-relaxed">
+                  {t(
+                    "No garlands or petal showers for leaders. Every worker plants a rose at home and greets leaders by presenting one home-grown rose.",
+                    "नेताओं को न माला पहनाई जाएगी, न फूलों की वर्षा—हर कार्यकर्ता घर में गुलाब लगाएगा और अपने घर से एक गुलाब लाकर भेंट करेगा।"
+                  )}
+                </p>
+              </div>
+
+              <div className="bg-gradient-to-br from-blue-50 via-white to-indigo-50/40 border border-blue-200 border-t-4 border-t-[#0B2241] rounded-2xl p-5 space-y-2 shadow-sm hover:shadow-lg transition-all">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0B2241]">
+                  {t("Zero Corruption", "भ्रष्टाचार पर प्रहार")}
+                </span>
+                <h4 className="font-extrabold text-[#0B2241] text-sm">
+                  {t("60-Day Anti-Corruption Ultimatum", "60 दिनों में अवैध संपत्ति राजकोष में")}
+                </h4>
+                <p className="text-xs text-slate-700 leading-relaxed">
+                  {t(
+                    "Corrupt officials get 60 days to deposit illegal wealth into the National Treasury for Education & Healthcare—or face investigation, dismissal, asset seizure & Tihar Jail.",
+                    "सत्ता में आने पर 60 दिनों में भ्रष्टाचार की संपत्ति राष्ट्रीय कोष (शिक्षा व चिकित्सा हेतु) में जमा करनी होगी—अन्यथा जांच, बर्खास्तगी व तिहाड़ जेल।"
+                  )}
+                </p>
+              </div>
+
+              <div className="bg-gradient-to-br from-emerald-50 via-white to-green-50/40 border border-emerald-200 border-t-4 border-t-[#138808] rounded-2xl p-5 space-y-2 shadow-sm hover:shadow-lg transition-all">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#138808]">
+                  {t("Farmer & Citizen Relief", "किसान व जन राहत")}
+                </span>
+                <h4 className="font-extrabold text-[#0B2241] text-sm">
+                  {t("₹10,000/Mo Kisan Nidhi & Challan Waiver", "₹10,000/माह किसान निधि व चालान माफ़ी")}
+                </h4>
+                <p className="text-xs text-slate-700 leading-relaxed">
+                  {t(
+                    "₹10,000/month National Kisan Samman Nidhi for village farmers owning a cow, plus full waiver of unfair challans and action against guilty officials.",
+                    "गाँव में खेती व एक गाय रखने वाले किसानों को ₹10,000/माह किसान सम्मान निधि, तथा ग़लत चालान पूरे माफ़ व दोषियों पर दंडात्मक कार्यवाही।"
+                  )}
+                </p>
               </div>
             </div>
           </Reveal>

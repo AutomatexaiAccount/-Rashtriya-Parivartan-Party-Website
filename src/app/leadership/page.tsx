@@ -49,10 +49,14 @@ export default async function LeadershipPage() {
               </div>
               <div>
                 <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0B2241]">
-                  {president.name_en}
+                  {president.name_en.includes("Krantikari")
+                    ? president.name_en
+                    : `${president.name_en} ‘Krantikari’`}
                 </h2>
                 <p className="text-lg font-bold text-[#FF6B00] mt-0.5">
-                  {president.name_hi}
+                  {president.name_hi.includes("क्रांतिकारी")
+                    ? president.name_hi
+                    : `${president.name_hi} ‘क्रांतिकारी’`}
                 </p>
               </div>
               <div className="space-y-3 text-sm text-slate-700 leading-relaxed">
@@ -78,6 +82,25 @@ export default async function LeadershipPage() {
             </div>
           </div>
         )}
+
+        {/* Founder's Message: 'Krantikari' Active Worker Pledge */}
+        <div className="bg-gradient-to-r from-[#071529] via-[#0B2241] to-[#13315C] text-white rounded-2xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
+          <div className="h-1.5 w-full tricolor-accent-line absolute top-0 left-0 right-0" />
+          <div className="space-y-2.5 pt-1">
+            <span className="inline-block px-3 py-1 rounded-full bg-gradient-to-r from-[#FF6B00] to-[#C8102E] text-white text-[11px] font-extrabold uppercase tracking-wider">
+              Founder&apos;s Message • ‘क्रांतिकारी’ संकल्प
+            </span>
+            <h3 className="text-lg sm:text-xl font-extrabold text-amber-300">
+              अनेन्द्र कुमार सिंह ‘क्रांतिकारी’ | Anendra Kumar Singh ‘Krantikari’
+            </h3>
+            <p className="text-sm sm:text-base text-slate-100 leading-relaxed">
+              &ldquo;क्रांतिकारी का मतलब जानते हुए सभी सक्रिय कार्यकर्ता अपने नाम के आगे ‘क्रांतिकारी’ का उपयोग करेंगे—यह हमारे सच्चे क्रांतिकारियों को असली श्रद्धांजलि होगी। अब देश में क्रांतिकारी राष्ट्र निर्माण में न सिर्फ योगदान करेंगे, अपितु राष्ट्र हित सर्वोपरि एवं आम जनता को न्याय हमारा उद्देश्य होगा।&rdquo;
+            </p>
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              &ldquo;All active workers will use the title ‘Krantikari’ (Revolutionary) with their names as a true tribute to our real revolutionaries—contributing not only to nation-building, but upholding National Interest Above All and Justice for the Common Citizen.&rdquo;
+            </p>
+          </div>
+        </div>
 
         {/* Other Verified Office Bearers */}
         <div>

@@ -197,8 +197,8 @@ export function JoinClient({ states }: { states: StateOrg[] }) {
 
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
               {t(
-                "Rashtriya Parivartan Party (Akhand Bharat) is committed to building a strong, just, and prosperous India guided by Rashtra Hit, Jan Hit, Samajik Nyay, and Samriddh Bharat. Become a part of this national movement under the leadership of National President Shri Anendra Kumar Singh.",
-                "राष्ट्रीय परिवर्तन पार्टी (अखंड भारत) राष्ट्र हित, जन हित, सामाजिक न्याय और समृद्ध भारत के सिद्धांतों पर आधारित एक सशक्त, न्यायपूर्ण और समृद्ध भारत के निर्माण के लिए प्रतिबद्ध है। राष्ट्रीय अध्यक्ष श्री अनेंद्र कुमार सिंह के नेतृत्व में इस राष्ट्रीय आंदोलन का हिस्सा बनें।"
+                "Rashtriya Parivartan Party (Akhand Bharat) is committed to building a strong, just, and prosperous India guided by Rashtra Hit, Jan Hit, Samajik Nyay, and Samriddh Bharat. Become a part of this national movement under the leadership of National President Shri Anendra Kumar Singh ‘Krantikari’.",
+                "राष्ट्रीय परिवर्तन पार्टी (अखंड भारत) राष्ट्र हित, जन हित, सामाजिक न्याय और समृद्ध भारत के सिद्धांतों पर आधारित एक सशक्त, न्यायपूर्ण और समृद्ध भारत के निर्माण के लिए प्रतिबद्ध है। राष्ट्रीय अध्यक्ष श्री अनेन्द्र कुमार सिंह ‘क्रांतिकारी’ के नेतृत्व में इस राष्ट्रीय आंदोलन का हिस्सा बनें।"
               )}
             </p>
 
@@ -230,6 +230,19 @@ export function JoinClient({ states }: { states: StateOrg[] }) {
       </section>
 
       <section className="py-12 max-w-7xl mx-auto px-4 sm:px-6 space-y-12">
+        {/* 'Krantikari' Active Worker Pledge */}
+        <div className="bg-gradient-to-r from-orange-50 via-amber-50/60 to-white border border-orange-200 border-l-4 border-l-[#C8102E] rounded-2xl p-6 shadow-sm space-y-2">
+          <div className="text-xs font-extrabold uppercase tracking-wider text-[#C8102E]">
+            {t("Active Worker Identity • ‘Krantikari’ Pledge", "सक्रिय कार्यकर्ता पहचान • ‘क्रांतिकारी’ संकल्प")}
+          </div>
+          <p className="text-sm sm:text-base font-semibold text-[#0B2241] leading-relaxed">
+            {t(
+              "“All active party workers will use the title ‘Krantikari’ with their names as a true tribute to our real revolutionaries—contributing to nation-building with National Interest Above All and Justice for the Common Citizen.” — Shri Anendra Kumar Singh ‘Krantikari’",
+              "“क्रांतिकारी का मतलब जानते हुए सभी सक्रिय कार्यकर्ता अपने नाम के आगे ‘क्रांतिकारी’ का उपयोग करेंगे—यह हमारे सच्चे क्रांतिकारियों को असली श्रद्धांजलि होगी। अब देश में क्रांतिकारी राष्ट्र निर्माण में न सिर्फ योगदान करेंगे, अपितु राष्ट्र हित सर्वोपरि एवं आम जनता को न्याय हमारा उद्देश्य होगा।” — अनेन्द्र कुमार सिंह ‘क्रांतिकारी’"
+            )}
+          </p>
+        </div>
+
         {/* Membership Tiers */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {PLANS.map((plan) => {

@@ -478,6 +478,8 @@ export const WING_DETAILS: Record<string, WingDetailContent> = {
         num: "03",
         title: "Objectives of Kisan Morcha",
         cards: [
+          { title: "₹10,000/Month National Kisan Samman Nidhi", desc: "Provide ₹10,000 per month under the National Kisan Samman Nidhi to active farmers who cultivate their fields, live in villages, and own at least one cow." },
+          { title: "300m Highway Agricultural Corridor & Rose Exports", desc: "Ensure no construction within 300 metres on either side of newly built highways—reserving the land for farmers and planting roses on central dividers for export." },
           { title: "Improved Farmers' Income", desc: "Encourage discussions and initiatives focused on improving farmers' economic opportunities and livelihoods." },
           { title: "Fair Market Opportunities", desc: "Promote awareness of market access and opportunities for agricultural producers." },
           { title: "Agricultural Input Costs", desc: "Understand concerns relating to the costs of agricultural inputs and their impact on farming communities." },

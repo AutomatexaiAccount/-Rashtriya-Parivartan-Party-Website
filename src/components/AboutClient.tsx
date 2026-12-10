@@ -118,10 +118,34 @@ const JOURNEY = [
     cardTheme: "bg-gradient-to-br from-slate-50 via-white to-blue-50/40 border-blue-200/70 hover:border-[#0B2241]/50",
     dotClass: "bg-[#0B2241] ring-blue-100",
     title: "Balancing Professional Responsibilities and Public Commitment",
-    cities: ["Kanpur", "Raebareli", "Varanasi", "Mainpuri", "Agra", "Meerut", "Lucknow"],
+    cities: [
+      "Kanpur",
+      "Kanpur Dehat",
+      "Raebareli",
+      "Varanasi",
+      "Mainpuri",
+      "Agra",
+      "Meerut",
+      "Lucknow",
+      "Muzaffarnagar",
+      "Shamli",
+      "Amethi",
+      "Sultanpur",
+      "Pratapgarh",
+      "Fatehpur",
+      "Jhansi",
+      "Lalitpur",
+      "Chitrakoot",
+      "Kaushambi",
+      "Ayodhya",
+      "Ambedkar Nagar",
+      "Gorakhpur",
+      "Delhi NCR",
+      "Gurugram",
+    ],
     paragraphs: [
-      "During the following years, Shri Anendra Kumar Singh continued balancing professional responsibilities with his commitment to public service and the party's long-term vision.",
-      "His professional journey took him to several cities, including Kanpur, Raebareli, Varanasi, Mainpuri, Agra, Meerut and Lucknow. Throughout these years, the commitment to the original mission remained alive through conversations, personal connections, organisational thinking and continued efforts.",
+      "During the following years, Shri Anendra Kumar Singh ‘Krantikari’ continued balancing professional responsibilities with his commitment to public service and the party's long-term vision.",
+      "His professional journey took him across numerous cities and districts—including Kanpur, Kanpur Dehat, Raebareli, Varanasi, Mainpuri, Agra, Meerut, Lucknow, Muzaffarnagar, Shamli, Amethi, Sultanpur, Pratapgarh, Fatehpur, Jhansi, Lalitpur, Chitrakoot, Kaushambi, Ayodhya, Ambedkar Nagar, Gorakhpur, Delhi NCR, Gurugram, and more. Throughout these years, the commitment to the original mission remained alive through conversations, personal connections, organisational thinking and continued efforts.",
       "There were occasions when attempts were made to leave professional employment and dedicate full-time attention to political work. However, different circumstances made those transitions difficult. Despite these challenges, the broader objective of building an organisation rooted in honesty, transparency and national development continued to remain important.",
     ],
   },
@@ -346,7 +370,7 @@ export function AboutClient() {
       <PageHero
         eyebrow={t("About the Party | दल का परिचय", "दल का परिचय | About the Party")}
         title="राष्ट्रीय परिवर्तन पार्टी (अखंड भारत)"
-        subtitle="Rashtriya Parivartan Party (Akhand Bharat) — Founded in 2009 in Kanpur by Shri Anendra Kumar Singh & five friends. Guided by 'राष्ट्र प्रथम, जनहित सर्वोपरि' (Nation First, Public Welfare Above All)."
+        subtitle="Rashtriya Parivartan Party (Akhand Bharat) — Founded in 2009 in Kanpur by Shri Anendra Kumar Singh ‘Krantikari’ & five friends. Guided by 'राष्ट्र प्रथम, जनहित सर्वोपरि' (Nation First, Public Welfare Above All)."
         breadcrumb={t("About Party", "दल परिचय")}
         accentColor="saffron"
         rightSlot={
@@ -423,7 +447,7 @@ export function AboutClient() {
                 />
               </div>
               <div>
-                <div className="text-xs font-extrabold">Shri Anendra Kumar Singh</div>
+                <div className="text-xs font-extrabold">Shri Anendra Kumar Singh &lsquo;Krantikari&rsquo;</div>
                 <div className="text-[11px] text-amber-300 font-semibold">Founder &amp; National President</div>
               </div>
             </div>
@@ -810,6 +834,67 @@ export function AboutClient() {
                     <div className="text-[10px] uppercase tracking-widest text-amber-300 font-bold">Official Party Motto</div>
                     <div className="text-xl font-extrabold">&ldquo;राष्ट्र प्रथम, जनहित सर्वोपरि&rdquo;</div>
                     <div className="text-xs text-slate-200 italic">Nation First, Public Welfare Above All.</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Rationale Behind the Red Rose Party Symbol */}
+              <div className="bg-gradient-to-br from-rose-50 via-white to-orange-50/50 border border-rose-200 rounded-2xl p-5 sm:p-6 space-y-4">
+                <div>
+                  <span className="inline-block px-3 py-0.5 rounded-full bg-[#C8102E] text-white text-[10px] font-extrabold uppercase tracking-wider">
+                    गुलाब का पार्टी सिंबल बनाने के पीछे तर्क • Why the Red Rose Symbol
+                  </span>
+                  <h3 className="text-lg font-extrabold text-[#0B2241] mt-2">
+                    A Symbol of Simplicity, Farmer Prosperity &amp; Self-Reliance
+                  </h3>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-700 leading-relaxed">
+                  <div className="bg-white border border-rose-100 rounded-xl p-4 space-y-1">
+                    <div className="font-extrabold text-[#0B2241]">300m Highway Farming &amp; Rose Exports</div>
+                    <p>Along newly built highways, no construction will be allowed within 300 metres on either side—farmers will cultivate those lands, and roses will be planted on central highway dividers for export.</p>
+                    <p className="text-slate-500">नए हाईवे के दोनों ओर 300 मीटर तक कोई निर्माण कार्य नहीं होगा—किसान केवल खेती करेंगे एवं बीच के डिवाइडर पर गुलाब लगाकर निर्यात करेंगे।</p>
+                  </div>
+                  <div className="bg-white border border-rose-100 rounded-xl p-4 space-y-1">
+                    <div className="font-extrabold text-[#0B2241]">Rose in Every Home &amp; No Garlands</div>
+                    <p>All active workers will plant a rose in a pot or lawn at home. No leader will be garlanded or showered with petals—supporters will greet leaders by bringing a single rose grown at home.</p>
+                    <p className="text-slate-500">सभी कार्यकर्ता घर में गमले या लॉन में गुलाब लगाएँगे। किसी भी नेता को माला या फूलों की वर्षा नहीं होगी—केवल अपने घर से एक गुलाब लाकर भेंट करेंगे।</p>
+                  </div>
+                </div>
+                <p className="p-3.5 rounded-xl bg-white border-l-4 border-[#C8102E] text-xs font-bold text-[#0B2241]">
+                  &ldquo;गुलाब लगाना आपका दायित्व, गुलाब भेंट करना आपका संस्कार और गुलाब के फूल को हर घर में लगवाना आपका कर्तव्य होना चाहिए।&rdquo;
+                  <span className="block font-medium text-slate-600 mt-1">
+                    Planting a rose is your responsibility, gifting a rose is your culture, and getting a rose planted in every home should be your duty.
+                  </span>
+                </p>
+              </div>
+
+              {/* Key Public & Governance Pledges */}
+              <div className="bg-gradient-to-br from-[#071529] via-[#0B2241] to-[#13315C] text-white rounded-2xl p-5 sm:p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-lg font-extrabold text-amber-300">
+                    Key Governance &amp; Public Welfare Pledges • प्रमुख जन-संकल्प
+                  </h3>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs leading-relaxed">
+                  <div className="bg-white/10 border border-white/15 rounded-xl p-4 space-y-1.5">
+                    <div className="font-extrabold text-[#FF6B00]">60-Day Anti-Corruption Ultimatum</div>
+                    <p className="text-slate-200">
+                      Corrupt officials will have 60 days after the party comes to power to deposit illegal wealth into the National Treasury (spent solely on Education &amp; Healthcare). Non-compliance triggers a National Anti-Corruption Investigation Agency probe, job dismissal, asset confiscation, and life imprisonment in Tihar Jail.
+                    </p>
+                  </div>
+                  <div className="bg-white/10 border border-white/15 rounded-xl p-4 space-y-1.5">
+                    <div className="font-extrabold text-amber-300">Waiver of Unfair Challans</div>
+                    <p className="text-slate-200">
+                      All wrongly issued challans will be completely waived, and strict punitive action will be taken against officials responsible for issuing unfair challans.
+                    </p>
+                    <p className="text-slate-300 text-[11px]">ग़लत चालान पूरे माफ़ होंगे और ग़लत चालान काटने वालों पर दंडात्मक कार्यवाही होगी।</p>
+                  </div>
+                  <div className="bg-white/10 border border-white/15 rounded-xl p-4 space-y-1.5">
+                    <div className="font-extrabold text-emerald-300">₹10,000/Month Kisan Samman Nidhi</div>
+                    <p className="text-slate-200">
+                      Farmers who actively cultivate their fields, reside in villages, and own at least one cow will receive ₹10,000 per month under the National Kisan Samman Nidhi.
+                    </p>
+                    <p className="text-slate-300 text-[11px]">गाँव में रहकर खेती करने वाले एवं कम से कम एक गाय रखने वाले किसानों को ₹10,000 मासिक सम्मान निधि।</p>
                   </div>
                 </div>
               </div>
