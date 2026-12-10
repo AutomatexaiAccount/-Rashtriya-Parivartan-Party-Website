@@ -2,10 +2,106 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { BookOpen, ChevronDown, Download, Search, AlertTriangle, Printer, BookOpenCheck } from "lucide-react";
+import { BookOpen, ChevronDown, Download, Search, AlertTriangle, Printer, BookOpenCheck, CheckCircle2, Scale } from "lucide-react";
 import type { ConstitutionArticle, ConstitutionChapter } from "@/lib/types";
 import { useLanguage } from "@/lib/i18n";
 import { PageHero } from "./PageHero";
+
+const CONSTITUTION_OVERVIEW = [
+  {
+    num: "01",
+    title: "Introduction to the Party Constitution",
+    paragraphs: [
+      "The Constitution of Rashtriya Parivartan Party (Akhand Bharat) is the foundational document that establishes the rules, principles and institutional framework governing the organisation.",
+      "It provides the basis for how the party is structured, how its members participate, how leadership responsibilities are assigned, how organisational decisions are taken and how internal discipline is maintained.",
+      "The Constitution defines the responsibilities of organisational bodies, establishes procedures for membership and internal elections, and provides guidance on financial management, organisational discipline and constitutional amendments—reflecting respect for the Constitution of India and democratic principles.",
+    ],
+  },
+  {
+    num: "02",
+    title: "Constitutional Philosophy",
+    paragraphs: [
+      "The party believes that a responsible political organisation must function through established rules rather than individual preferences. Its framework is based on Democracy, Socialism, Secularism, Republicanism, and National Unity & Integrity.",
+    ],
+    badges: [
+      "Democracy: Participation & democratic decision-making",
+      "Socialism: Social and economic welfare",
+      "Secularism: Equal dignity irrespective of religion",
+      "Republicanism: Democratic institutions & governance",
+      "National Unity & Integrity: Protecting India's sovereignty",
+    ],
+  },
+  {
+    num: "03",
+    title: "Organisational Structure and Responsibilities",
+    paragraphs: [
+      "Defines the organisational structure of the party and the responsibilities of different bodies and office bearers—providing a clear framework for coordination between national and state-level organisations.",
+    ],
+  },
+  {
+    num: "04",
+    title: "Membership Rules and Responsibilities",
+    paragraphs: [
+      "Establishes the eligibility requirements, membership procedures, responsibilities and membership oath applicable to members. Members are expected to respect the party's principles, follow organisational rules and perform responsibilities with discipline.",
+    ],
+  },
+  {
+    num: "05",
+    title: "Internal Democratic Elections",
+    paragraphs: [
+      "Provides for internal democratic elections for organisational posts every five years, establishing a defined framework for selecting organisational representatives and office bearers.",
+    ],
+  },
+  {
+    num: "06",
+    title: "National Election Committee",
+    paragraphs: [
+      "Provides for a National Election Committee responsible for overseeing and supervising internal organisational election procedures in accordance with the Constitution.",
+    ],
+  },
+  {
+    num: "07",
+    title: "Candidate Selection Committees",
+    paragraphs: [
+      "Establishes Candidate Selection Committees at national and state levels to oversee candidate selection processes and provide an organised framework for electoral responsibilities.",
+    ],
+  },
+  {
+    num: "08",
+    title: "Financial Management and Audit",
+    paragraphs: [
+      "Provides rules relating to the party's bank account, financial responsibilities, accounting and audit procedures to maintain financial discipline and public accountability.",
+    ],
+  },
+  {
+    num: "09",
+    title: "Organisational Discipline and Accountability",
+    paragraphs: [
+      "Establishes disciplinary rules and organisational responsibilities so every member and office bearer performs assigned responsibilities with integrity and respect for organisational procedures.",
+    ],
+  },
+  {
+    num: "10",
+    title: "Constitutional Amendments",
+    paragraphs: [
+      "Amendments may be made by the National Council through a two-thirds majority, in accordance with the prescribed constitutional procedure.",
+    ],
+  },
+  {
+    num: "11",
+    title: "Dissolution of the Organisation",
+    paragraphs: [
+      "The party may be dissolved only through a 75% majority of the National Council, subject to applicable constitutional provisions—ensuring dissolution is a major collective decision rather than an individual action.",
+    ],
+  },
+  {
+    num: "12",
+    title: "Importance of the Constitution",
+    paragraphs: [
+      "Provides the foundation for democratic organisational functioning, clearly defined leadership responsibilities, transparent internal procedures, membership participation and discipline, financial accountability, organisational continuity, and constitutional decision-making.",
+    ],
+  },
+];
 
 export function ConstitutionClient({
   chapters,
@@ -16,6 +112,7 @@ export function ConstitutionClient({
 }) {
   const { t } = useLanguage();
   const [search, setSearch] = useState("");
+  const [viewMode, setViewMode] = useState<"chapters" | "overview">("overview");
   const [openChapterId, setOpenChapterId] = useState<number | null>(
     chapters[0]?.id ?? null
   );
@@ -103,7 +200,10 @@ export function ConstitutionClient({
             <input
               type="text"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                if (e.target.value.trim()) setViewMode("chapters");
+              }}
               placeholder={t("Search chapters or articles...", "अध्याय या अनुच्छेद खोजें...")}
               className="w-full pl-9 pr-3 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#FF6B00]"
             />
@@ -118,9 +218,12 @@ export function ConstitutionClient({
                 key={ch.id}
                 type="button"
                 onClick={() => {
+                  setViewMode("chapters");
                   setOpenChapterId(ch.id);
-                  const el = document.getElementById(`chapter-${ch.chapter_number}`);
-                  el?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  setTimeout(() => {
+                    const el = document.getElementById(`chapter-${ch.chapter_number}`);
+                    el?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }, 50);
                 }}
                 className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center justify-between ${
                   openChapterId === ch.id
@@ -175,7 +278,85 @@ export function ConstitutionClient({
             </div>
           </div>
 
-          {parsedChapters.map((ch) => {
+          {/* View Switcher Tabs */}
+          <div className="flex flex-wrap gap-2 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
+            <button
+              type="button"
+              onClick={() => setViewMode("overview")}
+              className={`flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                viewMode === "overview"
+                  ? "bg-gradient-to-r from-[#0B2241] to-[#13315C] text-white shadow-sm"
+                  : "text-slate-700 hover:bg-white"
+              }`}
+            >
+              {t("Constitutional Framework (12 Sections)", "संवैधानिक ढाँचा (12 अनुभाग)")}
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("chapters")}
+              className={`flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                viewMode === "chapters"
+                  ? "bg-gradient-to-r from-[#FF6B00] to-[#C8102E] text-white shadow-sm"
+                  : "text-slate-700 hover:bg-white"
+              }`}
+            >
+              {t("Full Chapters & Articles", "पूर्ण अध्याय एवं अनुच्छेद")}
+            </button>
+          </div>
+
+          {viewMode === "overview" && (
+            <div className="space-y-4">
+              {CONSTITUTION_OVERVIEW.map((sec) => (
+                <div
+                  key={sec.num}
+                  className="bg-white border border-slate-200 border-l-4 border-l-[#138808] rounded-2xl p-5 sm:p-6 shadow-xs hover:shadow-md transition-shadow space-y-2.5"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-extrabold text-[#138808]">
+                      {sec.num}
+                    </span>
+                    <h3 className="text-base sm:text-lg font-extrabold text-[#0B2241]">
+                      {sec.title}
+                    </h3>
+                  </div>
+                  <div className="space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    {sec.paragraphs.map((p, i) => (
+                      <p key={i}>{p}</p>
+                    ))}
+                  </div>
+                  {sec.badges && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                      {sec.badges.map((b) => (
+                        <div
+                          key={b}
+                          className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-[#0B2241]"
+                        >
+                          <Scale className="w-3.5 h-3.5 text-[#FF6B00] shrink-0" />
+                          <span>{b}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+              <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+                <div className="text-xs sm:text-sm text-slate-700">
+                  <strong className="text-[#0B2241]">Official Constitution Document:</strong>{" "}
+                  Official PDF link to be updated by the administrator after final approved document is available.
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("chapters")}
+                  className="inline-flex items-center gap-1.5 bg-[#0B2241] text-white text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-[#13315C] cursor-pointer"
+                >
+                  <CheckCircle2 className="w-4 h-4 text-amber-300" />
+                  <span>{t("View Chapter-Wise Articles", "अध्याय-वार अनुच्छेद देखें")}</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {viewMode === "chapters" && parsedChapters.map((ch) => {
             const isOpen = openChapterId === ch.id || search.trim().length > 0;
             return (
               <div

@@ -69,9 +69,12 @@ export function HeroSlider({ banners }: { banners: Banner[] }) {
 
         {/* Desktop Content Layout */}
         {isCustomBackdrop ? (
-          <div className="absolute inset-0 z-10 max-w-7xl mx-auto px-8 flex items-center justify-between gap-8">
+          <div
+            key={`custom-${index}`}
+            className="absolute inset-0 z-10 max-w-7xl mx-auto px-8 flex items-center justify-between gap-8 animate-fade-in-up"
+          >
             <div className="max-w-2xl space-y-4">
-              <span className="inline-flex items-center gap-1.5 bg-[#FF6B00] text-white text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow">
+              <span className="inline-flex items-center gap-1.5 bg-gradient-to-r from-[#FF6B00] to-[#C8102E] text-white text-xs font-bold uppercase tracking-wider px-3.5 py-1.5 rounded-full shadow-md">
                 {t("Rashtra Hit | Jan Hit | Samajik Nyay", "राष्ट्र हित | जन हित | सामाजिक न्याय")}
               </span>
               <h1
@@ -94,16 +97,16 @@ export function HeroSlider({ banners }: { banners: Banner[] }) {
                 {current.cta_label_en && (
                   <Link
                     href={current.cta_href || "/about"}
-                    className="inline-flex items-center gap-1.5 bg-[#C8102E] hover:bg-[#a60d26] text-white text-sm font-bold px-6 py-3 rounded-lg shadow-lg transition-colors"
+                    className="inline-flex items-center gap-1.5 bg-gradient-to-r from-[#C8102E] to-[#FF6B00] hover:brightness-110 text-white text-sm font-bold px-6 py-3 rounded-xl shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all group"
                   >
                     <span>{t(current.cta_label_en, current.cta_label_hi)}</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                   </Link>
                 )}
                 {current.secondary_label_en && (
                   <Link
                     href={current.secondary_href || "/join"}
-                    className="inline-flex items-center gap-1.5 bg-white hover:bg-amber-50 text-[#0B2241] text-sm font-bold px-6 py-3 rounded-lg shadow-lg border border-slate-200 transition-colors"
+                    className="inline-flex items-center gap-1.5 bg-white hover:bg-amber-50 text-[#0B2241] text-sm font-bold px-6 py-3 rounded-xl shadow-lg border border-slate-200 hover:-translate-y-0.5 transition-all"
                   >
                     <span>{t(current.secondary_label_en, current.secondary_label_hi)}</span>
                   </Link>
@@ -113,7 +116,7 @@ export function HeroSlider({ banners }: { banners: Banner[] }) {
 
             {/* Official Red Rose Emblem Showcase */}
             <div className="shrink-0 flex flex-col items-center gap-3">
-              <div className="relative w-44 h-44 lg:w-52 lg:h-52 rounded-full bg-white p-2 shadow-2xl ring-8 ring-white/40">
+              <div className="relative w-44 h-44 lg:w-52 lg:h-52 rounded-full bg-white p-2 shadow-2xl ring-8 ring-white/50 animate-float-slow">
                 <Image
                   src="/images/party-logo.png"
                   alt="Official Red Rose Emblem"
@@ -124,9 +127,12 @@ export function HeroSlider({ banners }: { banners: Banner[] }) {
             </div>
           </div>
         ) : (
-          <div className="absolute inset-x-0 bottom-0 z-10 max-w-7xl mx-auto px-6 pb-10 pt-10">
+          <div
+            key={`default-${index}`}
+            className="absolute inset-x-0 bottom-0 z-10 max-w-7xl mx-auto px-6 pb-10 pt-10 animate-fade-in-up"
+          >
             <div className="max-w-3xl space-y-3">
-              <span className="inline-flex items-center gap-1.5 bg-[#FF6B00] text-white text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded">
+              <span className="inline-flex items-center gap-1.5 bg-gradient-to-r from-[#FF6B00] to-[#C8102E] text-white text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow">
                 {t("Official National Portal", "आधिकारिक राष्ट्रीय पोर्टल")}
               </span>
               <h1 className="text-3xl lg:text-4xl font-extrabold text-white drop-shadow-md leading-tight">
@@ -141,16 +147,16 @@ export function HeroSlider({ banners }: { banners: Banner[] }) {
                 {current.cta_label_en && (
                   <Link
                     href={current.cta_href || "/about"}
-                    className="inline-flex items-center gap-1.5 bg-[#C8102E] hover:bg-[#a60d26] text-white text-sm font-bold px-5 py-2.5 rounded-md shadow-lg transition-colors"
+                    className="inline-flex items-center gap-1.5 bg-gradient-to-r from-[#C8102E] to-[#FF6B00] hover:brightness-110 text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-lg hover:-translate-y-0.5 transition-all group"
                   >
                     <span>{t(current.cta_label_en, current.cta_label_hi)}</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                   </Link>
                 )}
                 {current.secondary_label_en && (
                   <Link
                     href={current.secondary_href || "/join"}
-                    className="inline-flex items-center gap-1.5 bg-white hover:bg-amber-50 text-[#0B2241] text-sm font-bold px-5 py-2.5 rounded-md shadow-lg transition-colors"
+                    className="inline-flex items-center gap-1.5 bg-white hover:bg-amber-50 text-[#0B2241] text-sm font-bold px-5 py-2.5 rounded-xl shadow-lg hover:-translate-y-0.5 transition-all"
                   >
                     <span>{t(current.secondary_label_en, current.secondary_label_hi)}</span>
                   </Link>
@@ -199,7 +205,7 @@ export function HeroSlider({ banners }: { banners: Banner[] }) {
       {/* MOBILE HERO (< md): Uniform 460px height across all slides */}
       <div className="md:hidden relative w-full h-[460px] bg-[#0B2241] overflow-hidden">
         {isCustomBackdrop ? (
-          <div className="relative w-full h-full overflow-hidden">
+            <div key={`mob-${index}`} className="relative w-full h-full overflow-hidden">
             <Image
               src={mobileImage}
               alt={t(current.title_en, current.title_hi)}
@@ -211,8 +217,8 @@ export function HeroSlider({ banners }: { banners: Banner[] }) {
               <div className="absolute inset-0 bg-gradient-to-b from-[#0B2241]/60 via-transparent to-[#0B2241]/80" />
             )}
 
-            <div className="absolute inset-0 z-10 px-6 py-8 flex flex-col items-center justify-center text-center space-y-3">
-              <div className="relative w-24 h-24 rounded-full bg-white p-1.5 shadow-xl ring-4 ring-white/50">
+            <div className="absolute inset-0 z-10 px-6 py-8 flex flex-col items-center justify-center text-center space-y-3 animate-fade-in-up">
+              <div className="relative w-24 h-24 rounded-full bg-white p-1.5 shadow-xl ring-4 ring-white/50 animate-float-slow">
                 <Image
                   src="/images/party-logo.png"
                   alt="RPP Official Emblem"

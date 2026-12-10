@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -17,11 +17,58 @@ import {
   Camera,
   Video,
   Sparkles,
+  Compass,
+  Target,
+  Shield,
+  HeartHandshake,
+  Scale,
+  TrendingUp,
 } from "lucide-react";
 import type { Banner, Leader, NewsItem, PartyEvent, GalleryItem } from "@/lib/types";
 import { useLanguage } from "@/lib/i18n";
 import { HeroSlider } from "./HeroSlider";
 import { LeadershipCarousel } from "./LeadershipCarousel";
+
+function Reveal({
+  children,
+  className = "",
+  delay = 0,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  delay?: number;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      style={{ transitionDelay: `${delay}ms` }}
+      className={`transition-all duration-700 ease-out ${
+        visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
+      } ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
 
 interface HomeClientProps {
   banners: Banner[];
@@ -50,7 +97,9 @@ export function HomeClient({
         "National unity, the sovereignty of the nation and the integrity of Akhand Bharat come first. Every policy is measured by its effect on the strength and unity of the country. We do not believe in dividing citizens by region, language or faith, and we work to strengthen the bonds that hold the nation together.",
       descHi:
         "राष्ट्रीय एकता, देश की संप्रभुता और अखंड भारत की अखंडता सर्वोपरि है। प्रत्येक नीति को देश की शक्ति और एकता के आधार पर आंका जाता है। हम क्षेत्र, भाषा या आस्था के आधार पर नागरिकों को बाँटने में विश्वास नहीं रखते।",
-      color: "border-t-[#FF6B00]",
+      color: "border-t-[#FF6B00] from-orange-50/90 via-white to-amber-50/40 border-orange-200/80 hover:border-[#FF6B00]/70",
+      iconBg: "bg-gradient-to-br from-[#FF6B00] to-amber-500 text-white",
+      Icon: Shield,
     },
     {
       en: "Jan Hit (Public Welfare)",
@@ -59,7 +108,9 @@ export function HomeClient({
         "Governance must serve people directly. This pillar stands for transparent public welfare, accessible services, timely justice and civic dignity for every citizen, whether they live in a metropolitan city or a small village. Public money must be spent honestly and visibly.",
       descHi:
         "शासन को सीधे जनता की सेवा करनी चाहिए। यह स्तंभ पारदर्शी जनकल्याण, सुलभ सेवाओं, समयबद्ध न्याय और प्रत्येक नागरिक के सम्मान के लिए खड़ा है — चाहे वह महानगर में हो या छोटे गाँव में।",
-      color: "border-t-[#C8102E]",
+      color: "border-t-[#C8102E] from-rose-50/90 via-white to-red-50/40 border-rose-200/80 hover:border-[#C8102E]/70",
+      iconBg: "bg-gradient-to-br from-[#C8102E] to-rose-500 text-white",
+      Icon: HeartHandshake,
     },
     {
       en: "Samajik Nyay (Social Justice)",
@@ -68,7 +119,9 @@ export function HomeClient({
         "Every section of society deserves equal opportunity, dignity and empowerment. The party is committed to removing the barriers that hold people back because of their background, and to giving every citizen a real chance to participate, earn and lead.",
       descHi:
         "समाज के प्रत्येक वर्ग को समान अवसर, सम्मान और सशक्तिकरण मिलना चाहिए। दल उन बाधाओं को समाप्त करने के लिए प्रतिबद्ध है जो किसी को उसकी पृष्ठभूमि के कारण पीछे रखती हैं।",
-      color: "border-t-[#138808]",
+      color: "border-t-[#138808] from-emerald-50/90 via-white to-green-50/40 border-emerald-200/80 hover:border-[#138808]/70",
+      iconBg: "bg-gradient-to-br from-[#138808] to-emerald-500 text-white",
+      Icon: Scale,
     },
     {
       en: "Samriddh Bharat (Prosperous India)",
@@ -77,7 +130,9 @@ export function HomeClient({
         "A strong nation needs a strong economy. This pillar focuses on economic self-reliance, the prosperity of farmers, employment for young people, support for entrepreneurs and modern, sustainable growth that reaches every region.",
       descHi:
         "एक सशक्त राष्ट्र के लिए मजबूत अर्थव्यवस्था आवश्यक है। यह स्तंभ आर्थिक आत्मनिर्भरता, किसान समृद्धि, युवाओं के लिए रोजगार, उद्यमियों के सहयोग और आधुनिक टिकाऊ विकास पर केंद्रित है।",
-      color: "border-t-[#0B2241]",
+      color: "border-t-[#0B2241] from-blue-50/90 via-white to-indigo-50/40 border-blue-200/80 hover:border-[#0B2241]/70",
+      iconBg: "bg-gradient-to-br from-[#0B2241] to-blue-700 text-white",
+      Icon: TrendingUp,
     },
   ];
 
@@ -95,9 +150,10 @@ export function HomeClient({
       <HeroSlider banners={banners} />
 
       {/* 2. Latest Updates Ticker Bar */}
-      <div className="bg-[#0B2241] text-white border-y border-white/10">
+      <div className="bg-gradient-to-r from-[#071529] via-[#0B2241] to-[#071529] text-white border-y border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-3 overflow-hidden">
-          <span className="shrink-0 bg-[#C8102E] text-white text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded">
+          <span className="shrink-0 inline-flex items-center gap-1.5 bg-gradient-to-r from-[#C8102E] to-[#FF6B00] text-white text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow-sm">
+            <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
             {t("Latest Updates", "ताज़ा अपडेट")}
           </span>
           <div className="text-xs sm:text-sm text-slate-100 truncate">
@@ -128,234 +184,257 @@ export function HomeClient({
       <LeadershipCarousel leaders={leaders} />
 
       {/* 4. About the Party & Core Philosophy (Balanced 2-col Intro + Full-Width 4 Pillars) */}
-      <section className="py-14 sm:py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-            {/* Left Party Identity Card */}
-            <div className="lg:col-span-5 flex flex-col justify-between text-center bg-gradient-to-br from-[#0B2241] via-[#13315C] to-[#0B2241] text-white rounded-3xl p-8 shadow-xl relative overflow-hidden">
-              <div className="h-1.5 w-full tricolor-accent-line absolute top-0 left-0 right-0" />
-              <div className="space-y-4 pt-2">
-                <div className="relative w-36 h-36 sm:w-40 sm:h-40 mx-auto rounded-full bg-white p-2 shadow-2xl ring-8 ring-white/10">
-                  <Image
-                    src="/images/party-logo.png"
-                    alt="Official Red Rose Emblem of Rashtriya Parivartan Party (Akhand Bharat)"
-                    fill
-                    className="object-contain p-2"
-                  />
+      <section className="py-14 sm:py-20 bg-gradient-to-b from-orange-50/40 via-white to-emerald-50/30 relative overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-14">
+          <Reveal>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+              {/* Left Party Identity Card */}
+              <div className="lg:col-span-5 flex flex-col justify-between text-center bg-gradient-to-br from-[#071529] via-[#0B2241] to-[#13315C] text-white rounded-3xl p-8 shadow-2xl relative overflow-hidden group">
+                <div className="h-1.5 w-full tricolor-accent-line absolute top-0 left-0 right-0" />
+                <div className="absolute -right-12 -top-12 w-40 h-40 rounded-full bg-[#FF6B00]/15 blur-3xl pointer-events-none" />
+                <div className="absolute -left-12 -bottom-12 w-40 h-40 rounded-full bg-[#138808]/15 blur-3xl pointer-events-none" />
+                <div className="space-y-4 pt-2 relative z-10">
+                  <div className="relative w-36 h-36 sm:w-40 sm:h-40 mx-auto rounded-full bg-white p-2 shadow-2xl ring-8 ring-white/15 animate-float-slow">
+                    <Image
+                      src="/images/party-logo.png"
+                      alt="Official Red Rose Emblem of Rashtriya Parivartan Party (Akhand Bharat)"
+                      fill
+                      className="object-contain p-2"
+                    />
+                  </div>
+                  <div>
+                    <span className="inline-block px-3.5 py-1 rounded-full bg-gradient-to-r from-[#FF6B00] to-[#C8102E] text-white text-[11px] font-extrabold tracking-wider shadow-md">
+                      राष्ट्र प्रथम, जनहित सर्वोपरि
+                    </span>
+                    <h3 className="text-xl font-extrabold text-white mt-3">
+                      राष्ट्रीय परिवर्तन पार्टी (अखंड भारत)
+                    </h3>
+                    <p className="text-xs font-semibold text-amber-300 mt-0.5">
+                      Rashtriya Parivartan Party (Akhand Bharat)
+                    </p>
+                  </div>
                 </div>
+
+                <div className="mt-6 w-full grid grid-cols-2 gap-3 text-left text-xs bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/15 relative z-10">
+                  <div className="p-2 rounded-xl bg-white/5 hover:bg-white/10 transition-colors">
+                    <div className="text-slate-300">{t("Founded", "स्थापना")}</div>
+                    <div className="font-bold text-white">{t("2009, Kanpur", "2009, कानपुर")}</div>
+                  </div>
+                  <div className="p-2 rounded-xl bg-white/5 hover:bg-white/10 transition-colors">
+                    <div className="text-slate-300">{t("Short Name", "संक्षिप्त नाम")}</div>
+                    <div className="font-bold text-amber-300">रापपा (अखंड भारत)</div>
+                  </div>
+                  <div className="p-2 rounded-xl bg-white/5 hover:bg-white/10 transition-colors">
+                    <div className="text-slate-300">{t("Founder & President", "संस्थापक एवं अध्यक्ष")}</div>
+                    <div className="font-bold text-white">Shri Anendra Kumar Singh</div>
+                  </div>
+                  <div className="p-2 rounded-xl bg-white/5 hover:bg-white/10 transition-colors">
+                    <div className="text-slate-300">{t("HQ / Central Office", "मुख्यालय / केंद्रीय कार्यालय")}</div>
+                    <div className="font-bold text-white">{t("Lucknow & Noida, UP", "लखनऊ एवं नोएडा, उ.प्र.")}</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Story + Vision & Mission */}
+              <div className="lg:col-span-7 flex flex-col justify-between space-y-6">
                 <div>
-                  <span className="inline-block px-3 py-1 rounded-full bg-[#FF6B00] text-white text-[11px] font-extrabold tracking-wider">
-                    राष्ट्र प्रथम, जनहित सर्वोपरि
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-50 border border-orange-200 text-xs font-extrabold uppercase tracking-wider text-[#FF6B00]">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    {t("Nation First, Public Welfare Above All", "राष्ट्र प्रथम, जनहित सर्वोपरि")}
                   </span>
-                  <h3 className="text-xl font-extrabold text-white mt-3">
-                    राष्ट्रीय परिवर्तन पार्टी (अखंड भारत)
-                  </h3>
-                  <p className="text-xs font-semibold text-amber-300 mt-0.5">
-                    Rashtriya Parivartan Party (Akhand Bharat)
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-6 w-full grid grid-cols-2 gap-3 text-left text-xs bg-white/10 backdrop-blur-xs p-4 rounded-2xl border border-white/10">
-                <div>
-                  <div className="text-slate-300">{t("Founded", "स्थापना")}</div>
-                  <div className="font-bold text-white">{t("2009, Kanpur", "2009, कानपुर")}</div>
-                </div>
-                <div>
-                  <div className="text-slate-300">{t("Short Name", "संक्षिप्त नाम")}</div>
-                  <div className="font-bold text-amber-300">रापपा (अखंड भारत)</div>
-                </div>
-                <div>
-                  <div className="text-slate-300">{t("Founder & President", "संस्थापक एवं अध्यक्ष")}</div>
-                  <div className="font-bold text-white">Shri Anendra Kumar Singh</div>
-                </div>
-                <div>
-                  <div className="text-slate-300">{t("HQ / Central Office", "मुख्यालय / केंद्रीय कार्यालय")}</div>
-                  <div className="font-bold text-white">{t("Lucknow & Noida, UP", "लखनऊ एवं नोएडा, उ.प्र.")}</div>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Story + Vision & Mission */}
-            <div className="lg:col-span-7 flex flex-col justify-between space-y-6">
-              <div>
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#FF6B00]">
-                  <Sparkles className="w-4 h-4" />
-                  {t("Nation First, Public Welfare Above All", "राष्ट्र प्रथम, जनहित सर्वोपरि")}
-                </span>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0B2241] mt-1">
-                  {t(
-                    "Rashtra Hit | Jan Hit | Samajik Nyay | Samriddh Bharat",
-                    "राष्ट्र हित | जन हित | सामाजिक न्याय | समृद्ध भारत"
-                  )}
-                </h2>
-                <p className="text-sm sm:text-base text-slate-700 mt-3 leading-relaxed">
-                  {t(
-                    "Rashtriya Parivartan Party (Akhand Bharat) is a national political movement founded in 2009 by Shri Anendra Kumar Singh and five close friends in Kanpur. From the beginning, the party has been built on one conviction: India needs a clean, honest and people-first alternative in politics.",
-                    "राष्ट्रीय परिवर्तन पार्टी (अखंड भारत) 2009 में कानपुर में श्री अनेंद्र कुमार सिंह और उनके पाँच सहयोगियों द्वारा स्थापित एक राष्ट्रीय राजनीतिक आंदोलन है। प्रारंभ से ही दल इस विश्वास पर निर्मित है कि भारत को स्वच्छ, ईमानदार और जन-प्रथम राजनीतिक विकल्प की आवश्यकता है।"
-                  )}
-                </p>
-                <p className="text-sm text-slate-600 mt-2.5 leading-relaxed">
-                  {t(
-                    "Our work is guided by four words that define us: Rashtra Hit, Jan Hit, Samajik Nyay and Samriddh Bharat. We believe public life must rest on transparency, accountability and service, and that the strength of the nation lies in its unity, its farmers, its youth, its women and every ordinary citizen who wants a fair chance in life.",
-                    "हमारा कार्य इन चार सिद्धांतों से प्रेरित है: राष्ट्र हित, जन हित, सामाजिक न्याय और समृद्ध भारत। हमारा मानना है कि सार्वजनिक जीवन पारदर्शिता, जवाबदेही और सेवा पर आधारित होना चाहिए।"
-                  )}
-                </p>
-              </div>
-
-              {/* Vision & Mission Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="bg-orange-50/70 border border-orange-200 rounded-2xl p-5 space-y-1.5">
-                  <h3 className="font-extrabold text-[#0B2241] text-sm uppercase tracking-wider">
-                    {t("Our Vision", "हमारा दृष्टिकोण")}
-                  </h3>
-                  <p className="text-xs text-slate-700 leading-relaxed">
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0B2241] mt-2 leading-tight">
                     {t(
-                      "We envision an India that is clean, transparent, corruption-free and centred on the welfare of its people. Our goal is a developed nation by 2035, where every citizen has dignity, equal opportunity, a secure livelihood and the freedom to grow.",
-                      "हम एक ऐसे स्वच्छ, पारदर्शी, भ्रष्टाचार-मुक्त और जन-केंद्रित भारत की कल्पना करते हैं जहाँ 2035 तक प्रत्येक नागरिक को सम्मान, समान अवसर और सुरक्षित आजीविका प्राप्त हो।"
+                      "Rashtra Hit | Jan Hit | Samajik Nyay | Samriddh Bharat",
+                      "राष्ट्र हित | जन हित | सामाजिक न्याय | समृद्ध भारत"
+                    )}
+                  </h2>
+                  <p className="text-sm sm:text-base text-slate-700 mt-3 leading-relaxed">
+                    {t(
+                      "Rashtriya Parivartan Party (Akhand Bharat) is a national political movement founded in 2009 by Shri Anendra Kumar Singh and five close friends in Kanpur. From the beginning, the party has been built on one conviction: India needs a clean, honest and people-first alternative in politics.",
+                      "राष्ट्रीय परिवर्तन पार्टी (अखंड भारत) 2009 में कानपुर में श्री अनेंद्र कुमार सिंह और उनके पाँच सहयोगियों द्वारा स्थापित एक राष्ट्रीय राजनीतिक आंदोलन है। प्रारंभ से ही दल इस विश्वास पर निर्मित है कि भारत को स्वच्छ, ईमानदार और जन-प्रथम राजनीतिक विकल्प की आवश्यकता है।"
+                    )}
+                  </p>
+                  <p className="text-sm text-slate-600 mt-2.5 leading-relaxed">
+                    {t(
+                      "Our work is guided by four words that define us: Rashtra Hit, Jan Hit, Samajik Nyay and Samriddh Bharat. We believe public life must rest on transparency, accountability and service, and that the strength of the nation lies in its unity, its farmers, its youth, its women and every ordinary citizen who wants a fair chance in life.",
+                      "हमारा कार्य इन चार सिद्धांतों से प्रेरित है: राष्ट्र हित, जन हित, सामाजिक न्याय और समृद्ध भारत। हमारा मानना है कि सार्वजनिक जीवन पारदर्ता, जवाबदेही और सेवा पर आधारित होना चाहिए।"
                     )}
                   </p>
                 </div>
-                <div className="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-5 space-y-1.5">
-                  <h3 className="font-extrabold text-[#0B2241] text-sm uppercase tracking-wider">
-                    {t("Our Mission", "हमारा मिशन")}
-                  </h3>
-                  <p className="text-xs text-slate-700 leading-relaxed">
-                    {t(
-                      "To build an honest, self-reliant, prosperous and secure India that leads the world. To create a politics in which every citizen can see the results of good governance in daily life, in their school, their hospital, their village and their workplace.",
-                      "एक ईमानदार, आत्मनिर्भर, समृद्ध और सुरक्षित भारत का निर्माण करना जो विश्व का नेतृत्व करे — जहाँ हर नागरिक को स्कूल, अस्पताल, गाँव और कार्यस्थल में सुशासन के परिणाम दिखाई दें।"
-                    )}
-                  </p>
+
+                {/* Vision & Mission Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="bg-gradient-to-br from-orange-50 via-amber-50/40 to-white border border-orange-200 border-t-4 border-t-[#FF6B00] rounded-2xl p-5 space-y-2 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group">
+                    <Compass className="w-20 h-20 text-[#FF6B00]/10 absolute -right-3 -bottom-3 group-hover:rotate-45 transition-transform duration-700" />
+                    <div className="flex items-center justify-between relative z-10">
+                      <h3 className="font-extrabold text-[#0B2241] text-sm uppercase tracking-wider">
+                        {t("Our Vision", "हमारा दृष्टिकोण")}
+                      </h3>
+                      <Compass className="w-5 h-5 text-[#FF6B00]" />
+                    </div>
+                    <p className="text-xs text-slate-700 leading-relaxed relative z-10">
+                      {t(
+                        "We envision an India that is clean, transparent, corruption-free and centred on the welfare of its people. Our goal is a developed nation by 2035, where every citizen has dignity, equal opportunity, a secure livelihood and the freedom to grow.",
+                        "हम एक ऐसे स्वच्छ, पारदर्शी, भ्रष्टाचार-मुक्त और जन-केंद्रित भारत की कल्पना करते हैं जहाँ 2035 तक प्रत्येक नागरिक को सम्मान, समान अवसर और सुरक्षित आजीविका प्राप्त हो।"
+                      )}
+                    </p>
+                  </div>
+                  <div className="bg-gradient-to-br from-emerald-50 via-green-50/40 to-white border border-emerald-200 border-t-4 border-t-[#138808] rounded-2xl p-5 space-y-2 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group">
+                    <Target className="w-20 h-20 text-[#138808]/10 absolute -right-3 -bottom-3 group-hover:scale-110 transition-transform duration-700" />
+                    <div className="flex items-center justify-between relative z-10">
+                      <h3 className="font-extrabold text-[#0B2241] text-sm uppercase tracking-wider">
+                        {t("Our Mission", "हमारा मिशन")}
+                      </h3>
+                      <Target className="w-5 h-5 text-[#138808]" />
+                    </div>
+                    <p className="text-xs text-slate-700 leading-relaxed relative z-10">
+                      {t(
+                        "To build an honest, self-reliant, prosperous and secure India that leads the world. To create a politics in which every citizen can see the results of good governance in daily life, in their school, their hospital, their village and their workplace.",
+                        "एक ईमानदार, आत्मनिर्भर, समृद्ध और सुरक्षित भारत का निर्माण करना जो विश्व का नेतृत्व करे — जहाँ हर नागरिक को स्कूल, अस्पताल, गाँव और कार्यस्थल में सुशासन के परिणाम दिखाई दें।"
+                      )}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-3">
+                  <Link
+                    href="/about"
+                    className="inline-flex items-center gap-1.5 bg-gradient-to-r from-[#0B2241] to-[#13315C] hover:brightness-110 text-white text-sm font-bold px-5 py-3 rounded-xl transition-all shadow-md hover:shadow-lg group"
+                  >
+                    <span>{t("Know Our Party", "दल को जानें")}</span>
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  </Link>
+                  <Link
+                    href="/constitution"
+                    className="inline-flex items-center gap-1.5 border border-[#0B2241]/30 bg-white text-[#0B2241] hover:bg-orange-50 hover:border-[#FF6B00] text-sm font-bold px-5 py-3 rounded-xl transition-all shadow-xs"
+                  >
+                    <BookOpen className="w-4 h-4 text-[#FF6B00]" />
+                    <span>{t("Read Party Constitution", "दल का संविधान पढ़ें")}</span>
+                  </Link>
                 </div>
               </div>
-
-              <div className="flex flex-wrap gap-3">
-                <Link
-                  href="/about"
-                  className="inline-flex items-center gap-1.5 bg-[#0B2241] hover:bg-[#13315C] text-white text-sm font-bold px-5 py-2.5 rounded-lg transition-colors shadow-sm"
-                >
-                  <span>{t("Know Our Party", "दल को जानें")}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-                <Link
-                  href="/constitution"
-                  className="inline-flex items-center gap-1.5 border border-[#0B2241] text-[#0B2241] hover:bg-slate-50 text-sm font-bold px-5 py-2.5 rounded-lg transition-colors"
-                >
-                  <BookOpen className="w-4 h-4" />
-                  <span>{t("Read Party Constitution", "दल का संविधान पढ़ें")}</span>
-                </Link>
-              </div>
             </div>
-          </div>
+          </Reveal>
 
           {/* Full-Width 4 Pillars Grid */}
-          <div className="space-y-5 pt-2">
-            <div className="text-center max-w-2xl mx-auto">
-              <span className="text-xs font-extrabold uppercase tracking-widest text-[#C8102E]">
-                {t("Our Foundation", "हमारे चार स्तंभ")}
-              </span>
-              <h3 className="text-2xl sm:text-3xl font-extrabold text-[#0B2241] mt-1">
-                {t("Our Four Pillars", "दल के चार प्रमुख स्तंभ")}
-              </h3>
-            </div>
+          <Reveal delay={100}>
+            <div className="space-y-6 pt-2">
+              <div className="text-center max-w-2xl mx-auto">
+                <span className="inline-block px-3.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-xs font-extrabold uppercase tracking-widest text-[#C8102E]">
+                  {t("Our Foundation", "हमारे चार स्तंभ")}
+                </span>
+                <h3 className="text-2xl sm:text-3xl font-extrabold text-[#0B2241] mt-2">
+                  {t("Our Four Pillars", "दल के चार प्रमुख स्तंभ")}
+                </h3>
+              </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {pillars.map((p, idx) => (
-                <div
-                  key={p.en}
-                  className={`bg-slate-50 hover:bg-white rounded-2xl p-6 border border-slate-200 border-t-4 ${p.color} shadow-xs hover:shadow-lg transition-all space-y-2.5`}
-                >
-                  <span className="inline-block text-[11px] font-black text-slate-400">
-                    0{idx + 1}
-                  </span>
-                  <h4 className="font-extrabold text-[#0B2241] text-base leading-snug">
-                    {t(p.en, p.hi)}
-                  </h4>
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    {t(p.descEn, p.descHi)}
-                  </p>
-                </div>
-              ))}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                {pillars.map((p, idx) => {
+                  const Icon = p.Icon;
+                  return (
+                    <div
+                      key={p.en}
+                      className={`bg-gradient-to-br rounded-2xl p-6 border border-t-4 ${p.color} shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 space-y-3 group`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-black text-slate-400">0{idx + 1}</span>
+                        <div className={`w-10 h-10 rounded-xl ${p.iconBg} flex items-center justify-center shadow-md group-hover:scale-110 transition-transform`}>
+                          <Icon className="w-5 h-5" />
+                        </div>
+                      </div>
+                      <h4 className="font-extrabold text-[#0B2241] text-base leading-snug">
+                        {t(p.en, p.hi)}
+                      </h4>
+                      <p className="text-xs text-slate-700 leading-relaxed">
+                        {t(p.descEn, p.descHi)}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
       {/* 5. Organization Structure & State Presence */}
-      <section className="py-14 sm:py-16 bg-[#0B2241] text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-[#FF6B00]">
-                {t("5-Tier Organizational Architecture", "पाँच-स्तरीय संगठनात्मक ढाँचा")}
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold mt-1">
-                {t("From National Leadership to Every Booth", "राष्ट्रीय नेतृत्व से प्रत्येक बूथ तक")}
-              </h2>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <Link
-                href="/organization"
-                className="inline-flex items-center gap-1.5 bg-[#FF6B00] hover:bg-[#e05e00] text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-md"
-              >
-                <Users className="w-4 h-4" />
-                <span>{t("Organization Directory", "संगठन निर्देशिका")}</span>
-              </Link>
-              <Link
-                href="/states"
-                className="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-md border border-white/20"
-              >
-                <MapPin className="w-4 h-4" />
-                <span>
-                  {t(`Explore ${statesCount} States & UTs`, `${statesCount} प्रदेश एवं केंद्र शासित प्रदेश`)}
+      <Reveal delay={80}>
+        <section className="py-14 sm:py-16 bg-gradient-to-br from-[#071529] via-[#0B2241] to-[#13315C] text-white relative overflow-hidden">
+          <div className="h-1.5 w-full tricolor-accent-line absolute top-0 left-0 right-0" />
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
+                  {t("5-Tier Organizational Architecture", "पाँच-स्तरीय संगठनात्मक ढाँचा")}
                 </span>
-              </Link>
+                <h2 className="text-2xl sm:text-3xl font-extrabold mt-1">
+                  {t("From National Leadership to Every Booth", "राष्ट्रीय नेतृत्व से प्रत्येक बूथ तक")}
+                </h2>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  href="/organization"
+                  className="inline-flex items-center gap-1.5 bg-gradient-to-r from-[#FF6B00] to-[#C8102E] hover:brightness-110 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-md transition-all"
+                >
+                  <Users className="w-4 h-4" />
+                  <span>{t("Organization Directory", "संगठन निर्देशिका")}</span>
+                </Link>
+                <Link
+                  href="/states"
+                  className="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl border border-white/20 transition-all"
+                >
+                  <MapPin className="w-4 h-4" />
+                  <span>
+                    {t(`Explore ${statesCount} States & UTs`, `${statesCount} प्रदेश एवं केंद्र शासित प्रदेश`)}
+                  </span>
+                </Link>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+              {orgTiers.map((tier, i) => (
+                <div
+                  key={tier.en}
+                  className="bg-white/10 hover:bg-white/15 backdrop-blur-xs border border-white/15 rounded-2xl p-5 hover:-translate-y-1 transition-all duration-300 group"
+                >
+                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#FF6B00] to-[#C8102E] text-white font-extrabold text-sm flex items-center justify-center mb-3 shadow-md group-hover:scale-110 transition-transform">
+                    {i + 1}
+                  </div>
+                  <h3 className="font-bold text-base text-white">
+                    {t(tier.en, tier.hi)}
+                  </h3>
+                  <p className="text-xs text-slate-300 mt-2 leading-relaxed">
+                    {t(tier.rolesEn, tier.rolesHi)}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {/* Wings Quick Strip */}
+            <div className="mt-8 pt-6 border-t border-white/15 flex flex-wrap items-center gap-2.5 text-xs">
+              <span className="text-amber-300 font-bold mr-2">
+                {t("Party Councils & Wings:", "परिषद एवं प्रकोष्ठ:")}
+              </span>
+              {[
+                { href: "/wings/national-council", en: "National Council", hi: "राष्ट्रीय परिषद" },
+                { href: "/wings/national-executive", en: "National Executive", hi: "राष्ट्रीय कार्यकारिणी" },
+                { href: "/wings/womens-wing", en: "Women's Wing", hi: "महिला प्रकोष्ठ" },
+                { href: "/wings/youth-wing", en: "Youth Wing", hi: "युवा प्रकोष्ठ" },
+                { href: "/wings/farmers-wing", en: "Farmers' Wing", hi: "किसान प्रकोष्ठ" },
+                { href: "/wings/departments", en: "Cells & Departments", hi: "प्रकोष्ठ एवं विभाग" },
+              ].map((w) => (
+                <Link
+                  key={w.href}
+                  href={w.href}
+                  className="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-gradient-to-r hover:from-[#FF6B00] hover:to-[#C8102E] text-white font-semibold transition-all hover:scale-105"
+                >
+                  {t(w.en, w.hi)}
+                </Link>
+              ))}
             </div>
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            {orgTiers.map((tier, i) => (
-              <div
-                key={tier.en}
-                className="bg-white/5 border border-white/10 rounded-xl p-5 hover:bg-white/10 transition-colors"
-              >
-                <div className="w-8 h-8 rounded-full bg-[#FF6B00] text-white font-extrabold text-sm flex items-center justify-center mb-3">
-                  {i + 1}
-                </div>
-                <h3 className="font-bold text-base text-white">
-                  {t(tier.en, tier.hi)}
-                </h3>
-                <p className="text-xs text-slate-300 mt-2 leading-relaxed">
-                  {t(tier.rolesEn, tier.rolesHi)}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          {/* Wings Quick Strip */}
-          <div className="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center gap-2.5 text-xs">
-            <span className="text-slate-300 font-semibold mr-2">
-              {t("Party Councils & Wings:", "परिषद एवं प्रकोष्ठ:")}
-            </span>
-            {[
-              { href: "/wings/national-council", en: "National Council", hi: "राष्ट्रीय परिषद" },
-              { href: "/wings/national-executive", en: "National Executive", hi: "राष्ट्रीय कार्यकारिणी" },
-              { href: "/wings/womens-wing", en: "Women's Wing", hi: "महिला प्रकोष्ठ" },
-              { href: "/wings/youth-wing", en: "Youth Wing", hi: "युवा प्रकोष्ठ" },
-              { href: "/wings/farmers-wing", en: "Farmers' Wing", hi: "किसान प्रकोष्ठ" },
-              { href: "/wings/departments", en: "Cells & Departments", hi: "प्रकोष्ठ एवं विभाग" },
-            ].map((w) => (
-              <Link
-                key={w.href}
-                href={w.href}
-                className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-[#C8102E] text-white font-medium transition-colors"
-              >
-                {t(w.en, w.hi)}
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+        </section>
+      </Reveal>
 
       {/* 6. Media Resources & Events */}
       <section className="py-14 sm:py-16 bg-slate-50 border-b border-slate-200">
@@ -575,22 +654,25 @@ export function HomeClient({
       </section>
 
       {/* 7. Join the Party CTA Section (BJP.org "JOIN THE JOURNEY" style) */}
-      <section className="relative py-16 sm:py-20 bg-[#111827] text-white overflow-hidden">
-        <div className="pointer-events-none hidden lg:block absolute -right-16 top-1/2 -translate-y-1/2 w-[380px] h-[380px] opacity-10">
-          <Image src="/images/party-logo.png" alt="" fill className="object-contain" />
-        </div>
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-10">
-          <div className="lg:col-span-4 flex justify-center">
-            <div className="relative w-44 h-44 sm:w-52 sm:h-52 rounded-full bg-white p-3 shadow-2xl ring-8 ring-[#FF6B00]/25">
-              <Image
-                src="/images/party-logo.png"
-                alt="Official Red Rose Emblem"
-                fill
-                className="object-contain p-3"
-              />
-            </div>
+      <Reveal delay={80}>
+        <section className="relative py-16 sm:py-20 bg-gradient-to-br from-[#071529] via-[#0B2241] to-[#111827] text-white overflow-hidden">
+          <div className="h-1.5 w-full tricolor-accent-line absolute top-0 left-0 right-0" />
+          <div className="absolute -left-16 top-1/3 w-56 h-56 rounded-full bg-[#FF6B00]/15 blur-3xl pointer-events-none" />
+          <div className="pointer-events-none hidden lg:block absolute -right-16 top-1/2 -translate-y-1/2 w-[380px] h-[380px] opacity-10">
+            <Image src="/images/party-logo.png" alt="" fill className="object-contain" />
           </div>
+
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-10">
+            <div className="lg:col-span-4 flex justify-center">
+              <div className="relative w-44 h-44 sm:w-52 sm:h-52 rounded-full bg-white p-3 shadow-2xl ring-8 ring-[#FF6B00]/30 animate-float-slow">
+                <Image
+                  src="/images/party-logo.png"
+                  alt="Official Red Rose Emblem"
+                  fill
+                  className="object-contain p-3"
+                />
+              </div>
+            </div>
 
           <div className="lg:col-span-8 space-y-4">
             <div className="inline-flex items-center gap-1.5 bg-white/10 px-3 py-1 rounded-full text-xs font-bold text-amber-300">
@@ -658,7 +740,8 @@ export function HomeClient({
             </div>
           </div>
         </div>
-      </section>
+        </section>
+      </Reveal>
     </div>
   );
 }
