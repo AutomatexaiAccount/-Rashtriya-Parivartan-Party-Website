@@ -43,7 +43,8 @@ type Tab =
   | "states"
   | "pages"
   | "settings"
-  | "logs";
+  | "logs"
+  | "admins";
 
 interface AdminPayload {
   user: { id: number; email: string; name: string; role: string };
@@ -123,6 +124,63 @@ export function AdminDashboardClient() {
     photo_url: "/images/party-logo.png",
     is_published: true,
   });
+
+  const [adminUsers, setAdminUsers] = useState<Array<{ id: number; email: string; name: string; role: string; created_at?: string }>>([]);
+  const [newAdmin, setNewAdmin] = useState({ name: "", email: "", password: "", role: "editor" });
+
+  const loadAdminUsers = useCallback(async () => {
+    try {
+      const res = await fetch("/api/admin/users");
+      if (res.ok) {
+        const json = await res.json();
+        setAdminUsers(json.users || []);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    if (tab === "admins") {
+      loadAdminUsers();
+    }
+  }, [tab, loadAdminUsers]);
+
+  const handleCreateAdmin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const res = await fetch("/api/admin/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newAdmin),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        alert(json.error || "Failed to create admin.");
+        return;
+      }
+      setNewAdmin({ name: "", email: "", password: "", role: "editor" });
+      await loadAdminUsers();
+      alert(`Admin account created for ${json.user?.email}!`);
+    } catch {
+      alert("Network error creating admin.");
+    }
+  };
+
+  const handleDeleteAdmin = async (id: number, email: string) => {
+    if (!confirm(`Remove admin account "${email}"?`)) return;
+    try {
+      const res = await fetch(`/api/admin/users?id=${id}`, { method: "DELETE" });
+      const json = await res.json();
+      if (!res.ok) {
+        alert(json.error || "Failed to delete admin.");
+        return;
+      }
+      await loadAdminUsers();
+    } catch {
+      alert("Network error deleting admin.");
+    }
+  };
 
   const [newsForm, setNewsForm] = useState({
     type: "press_release",
@@ -267,8 +325,27 @@ export function AdminDashboardClient() {
 
   if (loading || !data) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-sm font-semibold text-slate-600">
-        Loading RPP CMS Dashboard...
+      <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-[#061224] via-[#0B2241] to-[#081A33] text-white px-4">
+        <div className="relative flex items-center justify-center mb-6">
+          <div className="w-24 h-24 rounded-full border-4 border-t-[#FF6B00] border-r-white/80 border-b-[#138808] border-l-white/20 animate-spin" />
+          <div className="absolute w-16 h-16 rounded-full bg-white p-1.5 shadow-xl">
+            <img
+              src="/images/party-logo.png"
+              alt="RPP Logo"
+              className="w-full h-full object-contain"
+            />
+          </div>
+        </div>
+        <h2 className="text-lg sm:text-xl font-extrabold tracking-tight text-center">
+          राष्ट्रीय परिवर्तन पार्टी{" "}
+          <span className="text-[#FF6B00]">(अखंड भारत)</span>
+        </h2>
+        <p className="text-xs sm:text-sm text-slate-300 mt-1.5 font-medium">
+          Loading RPP CMS Dashboard...
+        </p>
+        <div className="mt-5 w-48 h-1.5 bg-white/10 rounded-full overflow-hidden">
+          <div className="h-full w-1/2 bg-gradient-to-r from-[#FF6B00] via-white to-[#138808] rounded-full animate-pulse" />
+        </div>
       </div>
     );
   }
@@ -286,7 +363,20 @@ export function AdminDashboardClient() {
     { key: "pages", label: "Wing Pages", subtitle: "View council and wing pages", icon: FileText },
     { key: "settings", label: "Social & Settings", subtitle: "Configure official email, phone, social links & PDF", icon: Settings },
     { key: "logs", label: "Logs & Backup", subtitle: "Audit trail of all admin actions", icon: Database },
-  ];
+    ...(data?.user?.role === "super_admin"
+      ? [{ key: "admins" as Tab, label: "Manage Admins", subtitle: "Create or remove CMS admin & editor accounts", icon: ShieldCheck }]
+      : []),
+  ].filter((t) => {
+    const role = data?.user?.role || "super_admin";
+    if (role === "super_admin") return true;
+    if (role === "moderator") {
+      return ["overview", "memberships", "enquiries"].includes(t.key);
+    }
+    if (role === "editor") {
+      return ["overview", "banners", "leaders", "news", "events", "gallery", "pages"].includes(t.key);
+    }
+    return true;
+  }) as Array<{ key: Tab; label: string; subtitle: string; icon: React.ElementType }>;
 
   const activeNav = navItems.find((n) => n.key === tab) || navItems[0];
   const q = searchQuery.trim().toLowerCase();
@@ -959,6 +1049,7 @@ export function AdminDashboardClient() {
                         <td className="p-3.5 flex items-center gap-1.5">
                           <button
                             type="button"
+                            disabled={m.status === "approved"}
                             onClick={() =>
                               askConfirm({
                                 title: "Approve Membership?",
@@ -969,8 +1060,12 @@ export function AdminDashboardClient() {
                                   mutate("membership", "update", { id: m.id, status: "approved", admin_notes: "Verified by Admin" }, "Approved!", "Membership application has been approved."),
                               })
                             }
-                            className="p-1.5 bg-green-100 text-[#138808] rounded-lg hover:bg-green-200"
-                            title="Approve"
+                            className={`p-1.5 rounded-lg ${
+                              m.status === "approved"
+                                ? "bg-slate-100 text-slate-400 cursor-not-allowed opacity-50"
+                                : "bg-green-100 text-[#138808] hover:bg-green-200 cursor-pointer"
+                            }`}
+                            title={m.status === "approved" ? "Already Approved" : "Approve"}
                           >
                             <Check className="w-3.5 h-3.5" />
                           </button>
@@ -1164,6 +1259,198 @@ export function AdminDashboardClient() {
                         <td className="p-3.5 text-slate-600">{String(log.details)}</td>
                       </tr>
                     ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* MANAGE ADMINS (SUPER ADMIN ONLY) */}
+          {tab === "admins" && data.user.role === "super_admin" && (
+            <div className="space-y-6">
+              {/* Summary Stats */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="bg-white border border-slate-200 border-t-4 border-t-[#0B2241] rounded-2xl p-4 shadow-xs flex items-center justify-between">
+                  <div>
+                    <div className="text-xs font-bold text-slate-500 uppercase">Total Team Accounts</div>
+                    <div className="text-2xl font-black text-[#0B2241] mt-0.5">{adminUsers.length}</div>
+                  </div>
+                  <div className="w-10 h-10 rounded-xl bg-slate-100 text-[#0B2241] flex items-center justify-center">
+                    <Users className="w-5 h-5" />
+                  </div>
+                </div>
+                <div className="bg-white border border-slate-200 border-t-4 border-t-[#FF6B00] rounded-2xl p-4 shadow-xs flex items-center justify-between">
+                  <div>
+                    <div className="text-xs font-bold text-slate-500 uppercase">Super Admins</div>
+                    <div className="text-2xl font-black text-[#0B2241] mt-0.5">
+                      {adminUsers.filter((u) => u.role === "super_admin").length}
+                    </div>
+                  </div>
+                  <div className="w-10 h-10 rounded-xl bg-orange-50 text-[#FF6B00] flex items-center justify-center">
+                    <ShieldCheck className="w-5 h-5" />
+                  </div>
+                </div>
+                <div className="bg-white border border-slate-200 border-t-4 border-t-[#138808] rounded-2xl p-4 shadow-xs flex items-center justify-between">
+                  <div>
+                    <div className="text-xs font-bold text-slate-500 uppercase">Editors &amp; Moderators</div>
+                    <div className="text-2xl font-black text-[#0B2241] mt-0.5">
+                      {adminUsers.filter((u) => u.role !== "super_admin").length}
+                    </div>
+                  </div>
+                  <div className="w-10 h-10 rounded-xl bg-emerald-50 text-[#138808] flex items-center justify-center">
+                    <UserCheck className="w-5 h-5" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Create New Admin Card */}
+              <form
+                onSubmit={handleCreateAdmin}
+                autoComplete="off"
+                className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm"
+              >
+                <div className="bg-gradient-to-r from-[#071529] via-[#0B2241] to-[#13315C] text-white px-6 py-4 flex flex-wrap items-center justify-between gap-2 relative">
+                  <div className="h-1 w-full tricolor-accent-line absolute top-0 left-0 right-0" />
+                  <div className="flex items-center gap-2.5">
+                    <ShieldCheck className="w-5 h-5 text-amber-300" />
+                    <div>
+                      <h3 className="font-extrabold text-sm sm:text-base">
+                        Add New CMS Team Member
+                      </h3>
+                      <p className="text-[11px] text-slate-300">
+                        Automatically synced with Supabase Authentication &amp; CMS permissions
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-6 space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-bold uppercase text-slate-500">Full Name</label>
+                      <input
+                        required
+                        type="text"
+                        autoComplete="off"
+                        value={newAdmin.name}
+                        onChange={(e) => setNewAdmin((f) => ({ ...f, name: e.target.value }))}
+                        placeholder="e.g. Rajesh Sharma"
+                        className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#FF6B00]"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-bold uppercase text-slate-500">Email Address</label>
+                      <input
+                        required
+                        type="email"
+                        autoComplete="new-email"
+                        value={newAdmin.email}
+                        onChange={(e) => setNewAdmin((f) => ({ ...f, email: e.target.value }))}
+                        placeholder="name@rppakhandbharat.org"
+                        className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#FF6B00]"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-bold uppercase text-slate-500">Password</label>
+                      <input
+                        required
+                        minLength={6}
+                        type="password"
+                        autoComplete="new-password"
+                        value={newAdmin.password}
+                        onChange={(e) => setNewAdmin((f) => ({ ...f, password: e.target.value }))}
+                        placeholder="Min 6 characters"
+                        className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#FF6B00]"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-bold uppercase text-slate-500">Access Role</label>
+                      <select
+                        value={newAdmin.role}
+                        onChange={(e) => setNewAdmin((f) => ({ ...f, role: e.target.value }))}
+                        className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#FF6B00]"
+                      >
+                        <option value="editor">Editor (Content &amp; News)</option>
+                        <option value="moderator">Moderator (Memberships &amp; Enquiries)</option>
+                        <option value="super_admin">Super Admin (Full Access)</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div className="flex justify-end">
+                    <button
+                      type="submit"
+                      className="inline-flex items-center gap-2 bg-gradient-to-r from-[#FF6B00] to-[#C8102E] hover:brightness-110 text-white text-xs sm:text-sm font-bold px-6 py-2.5 rounded-xl shadow-md transition-all cursor-pointer"
+                    >
+                      <Check className="w-4 h-4" />
+                      <span>Create Admin Account</span>
+                    </button>
+                  </div>
+                </div>
+              </form>
+
+              {/* Team Directory Table */}
+              <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+                <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                  <h3 className="font-extrabold text-[#0B2241] text-sm">Authorized CMS Administrators</h3>
+                  <span className="text-[11px] font-semibold text-slate-500">{adminUsers.length} accounts</span>
+                </div>
+                <table className="w-full text-xs text-left">
+                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px]">
+                    <tr>
+                      <th className="p-4">Administrator</th>
+                      <th className="p-4">Email</th>
+                      <th className="p-4">Role</th>
+                      <th className="p-4 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {adminUsers.map((u) => {
+                      const initials = (u.name || u.email)
+                        .split(" ")
+                        .slice(0, 2)
+                        .map((w) => w[0]?.toUpperCase() || "")
+                        .join("");
+                      const roleBadge =
+                        u.role === "super_admin"
+                          ? "bg-indigo-50 border-indigo-200 text-indigo-700"
+                          : u.role === "moderator"
+                          ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                          : "bg-orange-50 border-orange-200 text-[#FF6B00]";
+                      return (
+                        <tr key={u.id} className="hover:bg-slate-50/70 transition-colors">
+                          <td className="p-4">
+                            <div className="flex items-center gap-3">
+                              <span className="w-8 h-8 rounded-full bg-[#0B2241] text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">
+                                {initials}
+                              </span>
+                              <span className="font-bold text-[#0B2241]">{u.name}</span>
+                            </div>
+                          </td>
+                          <td className="p-4 text-slate-600 font-medium">{u.email}</td>
+                          <td className="p-4">
+                            <span className={`px-2.5 py-1 rounded-full border font-extrabold uppercase text-[10px] ${roleBadge}`}>
+                              {u.role.replace("_", " ")}
+                            </span>
+                          </td>
+                          <td className="p-4 text-right">
+                            {u.email.toLowerCase() === data.user.email.toLowerCase() ? (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 font-semibold text-[11px]">
+                                Current Session
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteAdmin(u.id, u.email)}
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold transition-colors cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                <span>Remove</span>
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
