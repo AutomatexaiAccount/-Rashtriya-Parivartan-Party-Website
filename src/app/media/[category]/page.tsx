@@ -180,20 +180,60 @@ export default async function MediaCategoryPage({
             ))}
           </div>
         ) : (
-          <div className="bg-amber-50 border border-amber-200 rounded-xl p-8 flex items-start gap-3">
-            <Info className="w-6 h-6 text-[#FF6B00] shrink-0 mt-0.5" />
-            <div>
-              <h2 className="font-bold text-[#0B2241]">
-                {meta.en} ({meta.hi}) — Ready for Official Publishing
-              </h2>
-              <p className="text-sm text-slate-700 mt-1">
-                No {meta.en.toLowerCase()} have been published yet. Authorized editors can create and publish entries from the{" "}
-                <Link href="/admin" className="font-bold underline inline-flex items-center gap-1">
-                  <FileText className="w-3.5 h-3.5" />
-                  Admin CMS Dashboard
-                </Link>
-                .
-              </p>
+          <div className="space-y-8">
+            <div className="bg-amber-50 border border-amber-200 rounded-xl p-6 flex items-start gap-3">
+              <Info className="w-6 h-6 text-[#FF6B00] shrink-0 mt-0.5" />
+              <div>
+                <h2 className="font-bold text-[#0B2241]">
+                  {meta.en} ({meta.hi}) — Official Media Desk
+                </h2>
+                <p className="text-sm text-slate-700 mt-1">
+                  Authorized editors can publish new {meta.en.toLowerCase()} anytime from the{" "}
+                  <Link href="/admin" className="font-bold underline inline-flex items-center gap-1">
+                    <FileText className="w-3.5 h-3.5" />
+                    Admin CMS Dashboard
+                  </Link>
+                  . Below are the party&apos;s official published statements and policy highlights.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <article className="bg-white border border-slate-200 border-t-4 border-t-[#C8102E] rounded-2xl p-6 shadow-xs space-y-2.5">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#C8102E]">
+                  Official Statement • ‘क्रांतिकारी’ संकल्प
+                </span>
+                <h3 className="font-extrabold text-[#0B2241] text-base">
+                  Active Worker Identity &amp; National Service Pledge
+                </h3>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  &ldquo;All active party workers will use the title ‘Krantikari’ with their names as a tribute to India&apos;s real revolutionaries—upholding National Interest Above All and Justice for the Common Citizen.&rdquo; — Shri Anendra Kumar Singh &lsquo;Krantikari&rsquo;
+                </p>
+              </article>
+
+              <article className="bg-white border border-slate-200 border-t-4 border-t-[#FF6B00] rounded-2xl p-6 shadow-xs space-y-2.5">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#FF6B00]">
+                  Policy Statement • Red Rose Symbol
+                </span>
+                <h3 className="font-extrabold text-[#0B2241] text-base">
+                  300m Highway Farming &amp; Rose Export Initiative
+                </h3>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  No construction within 300 metres on either side of newly built highways—reserved for farming, with roses planted on central dividers for export, and home-grown roses replacing garlands.
+                </p>
+              </article>
+
+              <article className="bg-white border border-slate-200 border-t-4 border-t-[#138808] rounded-2xl p-6 shadow-xs space-y-2.5">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#138808]">
+                  Governance Pledge • जन-संकल्प
+                </span>
+                <h3 className="font-extrabold text-[#0B2241] text-base">
+                  60-Day Anti-Corruption &amp; ₹10,000 Kisan Samman Nidhi
+                </h3>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  60-day ultimatum to deposit corrupt wealth into the National Treasury for Education &amp; Healthcare, waiver of unfair challans, and ₹10,000/month National Kisan Samman Nidhi for eligible village farmers.
+                </p>
+              </article>
             </div>
           </div>
         )}

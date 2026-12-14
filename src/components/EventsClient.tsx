@@ -50,18 +50,16 @@ export function EventsClient({ events }: { events: PartyEvent[] }) {
             <button
               type="button"
               onClick={() => setTab("upcoming")}
-              className={`px-4 py-2 rounded-md text-xs sm:text-sm font-bold ${
-                tab === "upcoming" ? "bg-[#138808] text-white" : "text-slate-700"
-              }`}
+              className={`px-4 py-2 rounded-md text-xs sm:text-sm font-bold ${tab === "upcoming" ? "bg-[#138808] text-white" : "text-slate-700"
+                }`}
             >
               {t("Upcoming Events", "आगामी कार्यक्रम")}
             </button>
             <button
               type="button"
               onClick={() => setTab("past")}
-              className={`px-4 py-2 rounded-md text-xs sm:text-sm font-bold ${
-                tab === "past" ? "bg-[#0B2241] text-white" : "text-slate-700"
-              }`}
+              className={`px-4 py-2 rounded-md text-xs sm:text-sm font-bold ${tab === "past" ? "bg-[#0B2241] text-white" : "text-slate-700"
+                }`}
             >
               {t("Past Events", "विगत कार्यक्रम")}
             </button>
@@ -73,11 +71,10 @@ export function EventsClient({ events }: { events: PartyEvent[] }) {
                 key={c.key}
                 type="button"
                 onClick={() => setCat(c.key)}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold ${
-                  cat === c.key
+                className={`px-3 py-1.5 rounded-full text-xs font-semibold ${cat === c.key
                     ? "bg-[#FF6B00] text-white"
                     : "bg-white border border-slate-200 text-slate-700"
-                }`}
+                  }`}
               >
                 {t(c.en, c.hi)}
               </button>
@@ -134,18 +131,67 @@ export function EventsClient({ events }: { events: PartyEvent[] }) {
             ))}
           </div>
         ) : (
-          <div className="bg-amber-50 border border-amber-200 rounded-xl p-8 flex items-start gap-3">
-            <Info className="w-6 h-6 text-[#FF6B00] shrink-0 mt-0.5" />
-            <div>
-              <h2 className="font-bold text-[#0B2241]">
-                {t("No Events Listed in This Category Yet", "इस श्रेणी में अभी कोई कार्यक्रम सूचीबद्ध नहीं है")}
-              </h2>
-              <p className="text-sm text-slate-700 mt-1">
-                {t(
-                  "Official party events and schedules can be created and published via the Admin CMS Dashboard.",
-                  "आधिकारिक दल कार्यक्रम एवं अनुसूची एडमिन सीएमएस डैशबोर्ड के माध्यम से प्रकाशित किए जा सकते हैं।"
-                )}
-              </p>
+          <div className="space-y-8">
+            <div className="bg-amber-50 border border-amber-200 rounded-xl p-6 flex items-start gap-3">
+              <Info className="w-6 h-6 text-[#FF6B00] shrink-0 mt-0.5" />
+              <div>
+                <h2 className="font-bold text-[#0B2241]">
+                  {t("Organisational Calendar & Upcoming Milestones", "संगठनात्मक कैलेंडर एवं आगामी मील के पत्थर")}
+                </h2>
+                <p className="text-sm text-slate-700 mt-1">
+                  {t(
+                    "Official party events and public programmes are published via the Admin CMS Dashboard. Below are the party's scheduled constitutional and organisational milestones.",
+                    "आधिकारिक दल कार्यक्रम एवं जन-समारोह एडमिन सीएमएस डैशबोर्ड के माध्यम से प्रकाशित किए जाते हैं।"
+                  )}
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="bg-white border border-slate-200 border-t-4 border-t-[#FF6B00] rounded-2xl p-6 shadow-xs space-y-2">
+                <span className="inline-block px-2.5 py-0.5 rounded-full bg-orange-100 text-[#FF6B00] text-[11px] font-extrabold">
+                  22 January 2027
+                </span>
+                <h3 className="font-extrabold text-[#0B2241] text-base">
+                  {t("Planned ECI Registration Milestone", "निर्वाचन आयोग पंजीकरण आवेदन")}
+                </h3>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  {t(
+                    "Planned submission of the political party registration application to the Election Commission of India.",
+                    "भारत के निर्वाचन आयोग में राजनीतिक दल के रूप में पंजीकरण हेतु आवेदन प्रस्तुत करने का प्रस्तावित चरण।"
+                  )}
+                </p>
+              </div>
+
+              <div className="bg-white border border-slate-200 border-t-4 border-t-[#0B2241] rounded-2xl p-6 shadow-xs space-y-2">
+                <span className="inline-block px-2.5 py-0.5 rounded-full bg-slate-100 text-[#0B2241] text-[11px] font-extrabold">
+                  {t("Annual Convention", "वार्षिक राष्ट्रीय अधिवेशन")}
+                </span>
+                <h3 className="font-extrabold text-[#0B2241] text-base">
+                  {t("National Council Annual Session", "राष्ट्रीय परिषद की वार्षिक बैठक")}
+                </h3>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  {t(
+                    "As provided in the Party Constitution, the National Council meets at least once every year to review policy direction and organisational progress.",
+                    "दल के संविधान के अनुसार, नीतिगत दिशा और संगठनात्मक प्रगति की समीक्षा हेतु राष्ट्रीय परिषद की वर्ष में कम से कम एक बैठक।"
+                  )}
+                </p>
+              </div>
+
+              <div className="bg-white border border-slate-200 border-t-4 border-t-[#138808] rounded-2xl p-6 shadow-xs space-y-2">
+                <span className="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#138808] text-[11px] font-extrabold">
+                  {t("2027–2040 Roadmap", "2027–2040 कार्ययोजना")}
+                </span>
+                <h3 className="font-extrabold text-[#0B2241] text-base">
+                  {t("State, District & Grassroots Outreach", "प्रदेश, जिला एवं बूथ स्तरीय संपर्क")}
+                </h3>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  {t(
+                    "Structured state-level meetings, district conventions, and Mahila, Yuva & Kisan Morcha programmes across India.",
+                    "देश भर में प्रदेश स्तरीय बैठकें, जिला सम्मेलन तथा महिला, युवा और किसान मोर्चा के कार्यक्रम।"
+                  )}
+                </p>
+              </div>
             </div>
           </div>
         )}
