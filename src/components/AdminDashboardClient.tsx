@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -29,6 +29,14 @@ import {
   CheckCircle2,
   XCircle,
   ShieldCheck,
+  Menu,
+  PanelLeft,
+  Plus,
+  ChevronDown,
+  Clock,
+  Megaphone,
+  UserPlus,
+  CalendarPlus,
 } from "lucide-react";
 
 type Tab =
@@ -91,6 +99,21 @@ export function AdminDashboardClient() {
   const [data, setData] = useState<AdminPayload | null>(null);
   const [tab, setTab] = useState<Tab>("overview");
   const [loading, setLoading] = useState(true);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [newMenuOpen, setNewMenuOpen] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [memberFilter, setMemberFilter] = useState("all");
@@ -362,7 +385,6 @@ export function AdminDashboardClient() {
     { key: "states", label: "States & Units", subtitle: "Activate or update state and union territory units", icon: MapPin },
     { key: "pages", label: "Wing Pages", subtitle: "View council and wing pages", icon: FileText },
     { key: "settings", label: "Social & Settings", subtitle: "Configure official email, phone, social links & PDF", icon: Settings },
-    { key: "logs", label: "Logs & Backup", subtitle: "Audit trail of all admin actions", icon: Database },
     ...(data?.user?.role === "super_admin"
       ? [{ key: "admins" as Tab, label: "Manage Admins", subtitle: "Create or remove CMS admin & editor accounts", icon: ShieldCheck }]
       : []),
@@ -387,61 +409,155 @@ export function AdminDashboardClient() {
     (m) => (memberFilter === "all" ? true : m.status === memberFilter) && matchesSearch(m)
   );
 
+  const hour = new Date().getHours();
+  const hiGreeting = hour < 12 ? "सुप्रभात" : hour < 17 ? "शुभ दोपहर" : "शुभ संध्या";
+  const todayDate = new Date().toLocaleDateString("hi-IN", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+  const roleLabel =
+    data.user.role === "super_admin"
+      ? "Super Admin"
+      : data.user.role === "moderator"
+      ? "Moderator"
+      : "Editor";
+
+  const navGroups: Array<{ title: string; keys: Tab[] }> = [
+    { title: "Overview", keys: ["overview"] },
+    { title: "Content", keys: ["banners", "news", "events"] },
+    { title: "Community", keys: ["leaders", "memberships", "enquiries", "states", "pages"] },
+    { title: "Media", keys: ["gallery"] },
+    { title: "Administration", keys: ["settings", "admins"] },
+  ];
+
   return (
-    <div className="min-h-screen bg-[#F4F6F9] flex flex-col lg:flex-row">
+    <div
+      className="min-h-screen bg-[#F4F6FA] text-[#0F172A] flex flex-col lg:flex-row"
+      style={
+        {
+          "--navy": "#0B1F3A",
+          "--saffron": "#FF7A1A",
+          "--crimson": "#C8102E",
+          "--green": "#16A34A",
+        } as React.CSSProperties
+      }
+    >
+      {/* Mobile Drawer Backdrop */}
+      {mobileMenuOpen && (
+        <div
+          className="fixed inset-0 bg-slate-900/50 z-30 lg:hidden"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
+
       {/* Sidebar */}
-      <aside className="w-full lg:w-64 bg-[#0B2241] text-white shrink-0 flex flex-col shadow-xl">
-        <div className="p-4 border-b border-white/10 flex items-center gap-3">
-          <div className="relative w-10 h-10 rounded-full bg-white overflow-hidden shrink-0 ring-2 ring-[#FF6B00]">
+      <aside
+        aria-label="Admin navigation"
+        className={`fixed lg:sticky top-0 left-0 z-40 h-screen bg-white border-r border-[#E2E8F0] text-slate-700 shrink-0 flex flex-col shadow-sm transition-all duration-200 ${
+          sidebarCollapsed ? "lg:w-20" : "lg:w-64"
+        } w-64 ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
+      >
+        <div className="h-1 bg-gradient-to-r from-[#FF7A1A] via-slate-200 to-[#16A34A] shrink-0" />
+        <div className="p-4 border-b border-[#E2E8F0] flex items-center gap-3">
+          <div className="relative w-10 h-10 rounded-xl bg-slate-50 border border-[#E2E8F0] overflow-hidden shrink-0 ring-2 ring-[#FF7A1A]/40">
             <Image src="/images/party-logo.png" alt="Logo" fill className="object-contain p-0.5" />
           </div>
-          <div className="min-w-0">
-            <div className="text-sm font-extrabold tracking-tight truncate">RPP Admin CMS</div>
-            <div className="text-[11px] text-amber-300 font-semibold uppercase tracking-wider truncate">
-              {data.user.role.replace("_", " ")}
+          {!sidebarCollapsed && (
+            <div className="min-w-0">
+              <div className="text-sm font-extrabold tracking-tight text-[#0B1F3A] truncate">
+                RPP Admin CMS
+              </div>
+              <div className="text-[11px] text-[#FF7A1A] font-bold uppercase tracking-wider truncate">
+                {roleLabel}
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
-        <nav className="p-2.5 flex lg:flex-col gap-1 overflow-x-auto flex-1">
-          {navItems.map((item) => {
-            const Icon = item.icon;
+        <nav className="p-3 flex-1 overflow-y-auto space-y-3">
+          {navGroups.map((group) => {
+            const items = navItems.filter((n) => group.keys.includes(n.key));
+            if (items.length === 0) return null;
             return (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => {
-                  setTab(item.key);
-                  setSearchQuery("");
-                }}
-                className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
-                  tab === item.key
-                    ? "bg-[#FF6B00] text-white shadow-md"
-                    : "text-slate-300 hover:bg-white/10 hover:text-white"
-                }`}
-              >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span>{item.label}</span>
-              </button>
+              <div key={group.title} className="space-y-1">
+                {!sidebarCollapsed && (
+                  <div className="px-3 pt-2 pb-1 text-[10.5px] font-bold uppercase tracking-widest text-slate-400">
+                    {group.title}
+                  </div>
+                )}
+                {items.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = tab === item.key;
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      title={sidebarCollapsed ? item.label : undefined}
+                      onClick={() => {
+                        setTab(item.key);
+                        setSearchQuery("");
+                        setMobileMenuOpen(false);
+                      }}
+                      className={`relative flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-150 ${
+                        sidebarCollapsed ? "justify-center" : ""
+                      } ${
+                        isActive
+                          ? "bg-[#FFF1E6] text-[#0B1F3A] font-bold"
+                          : "text-slate-600 hover:bg-slate-100 hover:text-[#0B1F3A]"
+                      }`}
+                    >
+                      {isActive && (
+                        <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r bg-[#FF7A1A]" />
+                      )}
+                      <Icon
+                        className={`w-4 h-4 shrink-0 ${
+                          isActive ? "text-[#FF7A1A]" : "text-slate-400"
+                        }`}
+                      />
+                      {!sidebarCollapsed && <span>{item.label}</span>}
+                    </button>
+                  );
+                })}
+              </div>
             );
           })}
         </nav>
 
-        <div className="p-3 border-t border-white/10 space-y-2">
+        <div className="p-3 border-t border-[#E2E8F0] space-y-2.5 bg-slate-50/60">
+          <div
+            className={`flex items-center gap-2.5 p-2 rounded-xl bg-white border border-[#E2E8F0] ${
+              sidebarCollapsed ? "justify-center" : ""
+            }`}
+          >
+            <div className="w-8 h-8 rounded-full bg-[#FF7A1A] text-white font-bold text-xs flex items-center justify-center shrink-0">
+              {data.user.name.charAt(0).toUpperCase()}
+            </div>
+            {!sidebarCollapsed && (
+              <div className="min-w-0 flex-1">
+                <div className="text-xs font-bold text-[#0B1F3A] truncate">{data.user.name}</div>
+                <span className="inline-block text-[10px] font-bold text-[#C2410C] bg-[#FFF1E6] px-2 py-0.5 rounded-full">
+                  {roleLabel}
+                </span>
+              </div>
+            )}
+          </div>
+
           <Link
             href="/"
-            className="flex items-center justify-center gap-1.5 w-full py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition-colors"
+            className="flex items-center justify-center gap-2 w-full py-2 px-3 rounded-xl border border-[#E2E8F0] bg-white hover:bg-slate-100 text-xs font-semibold text-[#0B1F3A] transition-colors"
           >
-            <ExternalLink className="w-3.5 h-3.5" />
-            <span>View Public Website</span>
+            <ExternalLink className="w-3.5 h-3.5 shrink-0 text-slate-500" />
+            {!sidebarCollapsed && <span>View Public Website</span>}
           </Link>
           <button
             type="button"
             onClick={handleLogout}
-            className="flex items-center justify-center gap-1.5 w-full py-2 rounded-lg bg-[#C8102E] hover:bg-red-700 text-xs font-semibold transition-colors"
+            className="flex items-center justify-center gap-2 w-full py-2 px-3 rounded-xl border border-transparent hover:bg-[#FDECEF] hover:text-[#C8102E] text-xs font-semibold text-slate-500 transition-colors"
           >
-            <LogOut className="w-3.5 h-3.5" />
-            <span>Sign Out</span>
+            <LogOut className="w-3.5 h-3.5 shrink-0" />
+            {!sidebarCollapsed && <span>Sign Out</span>}
           </button>
         </div>
       </aside>
@@ -449,38 +565,71 @@ export function AdminDashboardClient() {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Utility Header */}
-        <header className="bg-white border-b border-slate-200 px-4 sm:px-8 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sticky top-0 z-20">
-          <div>
-            <h1 className="text-lg sm:text-xl font-extrabold text-[#0B2241]">
-              {activeNav.label}
-            </h1>
-            <p className="text-xs text-slate-500">{activeNav.subtitle}</p>
+        <header className="bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.04)] px-4 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open menu"
+              className="lg:hidden w-9 h-9 rounded-xl border border-[#E2E8F0] bg-slate-50 hover:bg-slate-100 flex items-center justify-center text-slate-600 hover:text-[#0B1F3A]"
+            >
+              <Menu className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setSidebarCollapsed((v) => !v)}
+              aria-label="Collapse sidebar"
+              className="hidden lg:flex w-9 h-9 rounded-xl border border-[#E2E8F0] bg-slate-50 hover:bg-slate-100 items-center justify-center text-slate-600 hover:text-[#0B1F3A] transition-colors"
+            >
+              <PanelLeft className="w-4 h-4" />
+            </button>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-lg sm:text-xl font-extrabold text-[#0B1F3A] leading-tight">
+                  {activeNav.label}
+                </h1>
+                <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">
+                  Admin / {activeNav.label}
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 mt-0.5">
+                {hiGreeting}, {data.user.name} · {todayDate}
+              </p>
+            </div>
           </div>
 
           <div className="flex items-center gap-2.5 flex-wrap">
-            <div className="relative">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <div className="relative flex items-center bg-slate-50 focus-within:bg-white border border-[#E2E8F0] rounded-xl px-3 h-9 w-56 sm:w-68 focus-within:ring-2 focus-within:ring-[#FF7A1A]/40 transition-all">
+              <Search className="w-3.5 h-3.5 text-slate-400 shrink-0 mr-2" />
               <input
+                ref={searchInputRef}
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search in tab..."
-                className="pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#FF6B00] w-44 sm:w-56"
+                className="w-full bg-transparent text-xs text-slate-800 focus:outline-none"
               />
+              <kbd className="hidden sm:inline-block text-[10px] font-semibold text-slate-400 border border-slate-200 bg-white rounded px-1.5 py-0.5 ml-2 shrink-0">
+                Ctrl K
+              </kbd>
             </div>
 
             <button
               type="button"
               onClick={() => loadData(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg text-xs font-semibold text-slate-700"
+              aria-label="Refresh data"
+              title="Refresh data"
+              className="w-9 h-9 rounded-xl bg-slate-50 border border-[#E2E8F0] hover:bg-slate-100 flex items-center justify-center text-slate-600 hover:text-[#0B1F3A] transition-all"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin" : ""}`} />
-              <span>Refresh</span>
+              <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`} />
             </button>
 
-            <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              {data.backend === "supabase" ? "Supabase Live" : "SQLite Local"}
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#E8F7EE] border border-[#16A34A]/20 text-[#166534] text-xs font-bold">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#16A34A] opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#16A34A]" />
+              </span>
+              {data.backend === "supabase" ? "Live" : "Local"}
             </span>
           </div>
         </header>
@@ -489,44 +638,255 @@ export function AdminDashboardClient() {
           {/* OVERVIEW */}
           {tab === "overview" && (
             <div className="space-y-6">
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 {[
-                  { label: "Published Banners", val: data.stats.banners, target: "banners" as Tab, color: "border-t-[#FF6B00]" },
-                  { label: "Verified Leaders", val: data.stats.leaders, target: "leaders" as Tab, color: "border-t-[#0B2241]" },
-                  { label: "News & Press", val: data.stats.news, target: "news" as Tab, color: "border-t-[#C8102E]" },
-                  { label: "Events", val: data.stats.events, target: "events" as Tab, color: "border-t-[#138808]" },
-                  { label: "Gallery Items", val: data.stats.gallery, target: "gallery" as Tab, color: "border-t-[#FF6B00]" },
-                  { label: "Membership Apps", val: data.stats.memberships, target: "memberships" as Tab, color: "border-t-[#0B2241]" },
-                  { label: "Pending Approvals", val: data.stats.pendingMemberships, target: "memberships" as Tab, color: "border-t-[#C8102E]" },
-                  { label: "Contact Enquiries", val: data.stats.enquiries, target: "enquiries" as Tab, color: "border-t-[#138808]" },
-                ].map((s) => (
-                  <button
-                    key={s.label}
-                    type="button"
-                    onClick={() => setTab(s.target)}
-                    className={`text-left bg-white border border-slate-200 border-t-4 ${s.color} rounded-xl p-5 shadow-xs hover:shadow-md transition-shadow`}
-                  >
-                    <div className="text-xs font-semibold text-slate-500">{s.label}</div>
-                    <div className="text-2xl font-extrabold text-[#0B2241] mt-1">{s.val}</div>
-                  </button>
-                ))}
+                  {
+                    label: "Published Banners",
+                    val: data.stats.banners,
+                    sub: "Active on homepage",
+                    cta: "View →",
+                    target: "banners" as Tab,
+                    icon: ImageIcon,
+                    tileClass: "bg-[#FFF1E6] text-[#C2410C]",
+                    attn: false,
+                  },
+                  {
+                    label: "Verified Leaders",
+                    val: data.stats.leaders,
+                    sub: "Office bearers",
+                    cta: "View →",
+                    target: "leaders" as Tab,
+                    icon: UserCheck,
+                    tileClass: "bg-[#E6EBF3] text-[#0B1F3A]",
+                    attn: false,
+                  },
+                  {
+                    label: "News & Press",
+                    val: data.stats.news,
+                    sub: "Articles & speeches",
+                    cta: "View →",
+                    target: "news" as Tab,
+                    icon: Newspaper,
+                    tileClass: "bg-[#FDECEF] text-[#C8102E]",
+                    attn: false,
+                  },
+                  {
+                    label: "Events",
+                    val: data.stats.events,
+                    sub: data.stats.events === 0 ? "No upcoming events" : "Scheduled events",
+                    cta: data.stats.events === 0 ? "Add →" : "View →",
+                    target: "events" as Tab,
+                    icon: Calendar,
+                    tileClass: "bg-[#E8F7EE] text-[#15803D]",
+                    attn: false,
+                  },
+                  {
+                    label: "Gallery Items",
+                    val: data.stats.gallery,
+                    sub: "Photos & videos",
+                    cta: "View →",
+                    target: "gallery" as Tab,
+                    icon: Camera,
+                    tileClass: "bg-[#FFF1E6] text-[#C2410C]",
+                    attn: false,
+                  },
+                  {
+                    label: "Membership Apps",
+                    val: data.stats.memberships,
+                    sub: "Submitted applications",
+                    cta: "Review →",
+                    target: "memberships" as Tab,
+                    icon: Users,
+                    tileClass: "bg-[#E6EBF3] text-[#0B1F3A]",
+                    attn: false,
+                  },
+                  {
+                    label: "Pending Approvals",
+                    val: data.stats.pendingMemberships,
+                    sub: data.stats.pendingMemberships === 0 ? "Nothing waiting" : "Needs review",
+                    cta: "View →",
+                    target: "memberships" as Tab,
+                    icon: Clock,
+                    tileClass: "bg-[#FDECEF] text-[#C8102E]",
+                    attn: data.stats.pendingMemberships > 0 ? "Action" : false,
+                  },
+                  {
+                    label: "Contact Enquiries",
+                    val: data.stats.enquiries,
+                    sub: data.stats.enquiries === 0 ? "No new messages" : "Citizen messages",
+                    cta: "Open →",
+                    target: "enquiries" as Tab,
+                    icon: Mail,
+                    tileClass: "bg-[#E8F7EE] text-[#15803D]",
+                    attn: data.stats.enquiries > 0 ? "New" : false,
+                  },
+                ].map((s) => {
+                  const Icon = s.icon;
+                  return (
+                    <button
+                      key={s.label}
+                      type="button"
+                      onClick={() => setTab(s.target)}
+                      className="relative text-left bg-white border border-[#E2E8F0] rounded-xl p-5 shadow-xs hover:-translate-y-0.5 hover:shadow-md hover:border-slate-300 transition-all duration-150 flex flex-col gap-3"
+                    >
+                      {s.attn && (
+                        <span className="absolute top-3.5 right-3.5 bg-[#C8102E] text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                          {s.attn}
+                        </span>
+                      )}
+                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${s.tileClass}`}>
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <div className="text-xs font-semibold text-slate-500">{s.label}</div>
+                      <div className="text-3xl font-extrabold text-[#0B1F3A] leading-none">{s.val}</div>
+                      <div className="flex items-center justify-between text-xs text-slate-400 pt-1">
+                        <span>{s.sub}</span>
+                        <span className="text-[#FF7A1A] font-semibold">{s.cta}</span>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
 
-              <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-3">
-                <h2 className="text-sm font-extrabold text-[#0B2241]">Quick Actions</h2>
-                <div className="flex flex-wrap gap-2.5">
-                  <button type="button" onClick={() => setTab("news")} className="px-4 py-2 rounded-lg bg-[#C8102E] text-white text-xs font-bold hover:bg-red-700">
-                    + Publish News / Speech
+              {/* Quick Actions */}
+              <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 sm:p-6 shadow-xs space-y-4">
+                <h2 className="text-sm font-extrabold text-[#0B1F3A]">Quick Actions</h2>
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setNewMenuOpen((v) => !v)}
+                      aria-haspopup="true"
+                      aria-expanded={newMenuOpen}
+                      className="inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-[#FF7A1A] hover:bg-[#F06A0C] text-white text-xs font-bold shadow-sm transition-colors"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>New Content</span>
+                      <ChevronDown className="w-3.5 h-3.5" />
+                    </button>
+                    {newMenuOpen && (
+                      <div
+                        role="menu"
+                        className="absolute left-0 top-full mt-2 w-60 bg-white border border-[#E2E8F0] rounded-xl shadow-lg p-1.5 z-30"
+                      >
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setNewMenuOpen(false);
+                            setTab("news");
+                          }}
+                          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-[#FFF1E6] hover:text-[#0B1F3A] text-left"
+                        >
+                          <Megaphone className="w-4 h-4 text-[#FF7A1A]" />
+                          Publish News / Speech
+                        </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setNewMenuOpen(false);
+                            setTab("leaders");
+                          }}
+                          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-[#FFF1E6] hover:text-[#0B1F3A] text-left"
+                        >
+                          <UserPlus className="w-4 h-4 text-[#FF7A1A]" />
+                          Add Leader / Office Bearer
+                        </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setNewMenuOpen(false);
+                            setTab("events");
+                          }}
+                          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-[#FFF1E6] hover:text-[#0B1F3A] text-left"
+                        >
+                          <CalendarPlus className="w-4 h-4 text-[#FF7A1A]" />
+                          Create Event
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setTab("memberships")}
+                    className="inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-white border border-[#E2E8F0] hover:border-[#0B1F3A] text-[#0B1F3A] text-xs font-bold transition-colors"
+                  >
+                    <UserCheck className="w-4 h-4 text-[#0B1F3A]" />
+                    <span>Review Membership Applications</span>
+                    <span className="bg-[#C8102E] text-white text-[11px] font-bold px-2 py-0.5 rounded-full">
+                      {data.stats.pendingMemberships}
+                    </span>
                   </button>
-                  <button type="button" onClick={() => setTab("leaders")} className="px-4 py-2 rounded-lg bg-[#0B2241] text-white text-xs font-bold hover:bg-[#13315C]">
-                    + Add Leader / Office Bearer
-                  </button>
-                  <button type="button" onClick={() => setTab("events")} className="px-4 py-2 rounded-lg bg-[#138808] text-white text-xs font-bold hover:bg-green-800">
-                    + Create Event
-                  </button>
-                  <button type="button" onClick={() => setTab("memberships")} className="px-4 py-2 rounded-lg bg-[#FF6B00] text-white text-xs font-bold hover:bg-[#e05e00]">
-                    Review Membership Applications ({data.stats.pendingMemberships})
-                  </button>
+                </div>
+              </div>
+
+              {/* CMS Roles & Permissions Overview */}
+              <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 sm:p-6 shadow-xs space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm font-extrabold text-[#0B1F3A]">
+                    CMS Roles &amp; Access Rights
+                  </h2>
+                  <span className="text-[11px] font-semibold text-slate-500">
+                    Your Role:{" "}
+                    <strong className="text-[#FF7A1A]">{roleLabel}</strong>
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {[
+                    {
+                      key: "super_admin",
+                      title: "Super Admin",
+                      badgeClass: "bg-[#E6EBF3] text-[#0B1F3A]",
+                      desc: "Full system control: content, memberships, settings, and creating/removing admin accounts.",
+                      tabs: "All Tabs + Manage Admins & Settings",
+                    },
+                    {
+                      key: "editor",
+                      title: "Editor",
+                      badgeClass: "bg-[#FFF1E6] text-[#C2410C]",
+                      desc: "Content & Media team: publish news, speeches, events, banners, leadership, and gallery.",
+                      tabs: "Banners, News, Events, Leadership, Wings, Media",
+                    },
+                    {
+                      key: "moderator",
+                      title: "Moderator",
+                      badgeClass: "bg-[#E8F7EE] text-[#15803D]",
+                      desc: "Community review: approve/reject membership applications and resolve contact enquiries.",
+                      tabs: "Dashboard, Memberships & Enquiries",
+                    },
+                  ].map((r) => {
+                    const isCurrent = data.user.role === r.key;
+                    return (
+                      <div
+                        key={r.key}
+                        className={`rounded-xl border p-4 space-y-2 transition-all ${
+                          isCurrent
+                            ? "border-[#FF7A1A] bg-[#FFF1E6]/35 shadow-xs"
+                            : "border-[#E2E8F0] bg-slate-50/50"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span
+                            className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${r.badgeClass}`}
+                          >
+                            {r.title}
+                          </span>
+                          {isCurrent && (
+                            <span className="text-[10px] font-extrabold text-[#FF7A1A] uppercase tracking-wider">
+                              Active
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-slate-600 leading-relaxed">{r.desc}</p>
+                        <div className="text-[11px] font-semibold text-[#0B1F3A] pt-1">
+                          Access: <span className="font-normal text-slate-500">{r.tabs}</span>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </div>
