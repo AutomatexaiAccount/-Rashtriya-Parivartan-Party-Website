@@ -83,8 +83,8 @@ export function SiteHeader() {
       {/* Tricolor Top Hairline */}
       <div className="h-1 w-full tricolor-bar" />
 
-      {/* Level 1: Top Utility Navigation Bar (BJP.org style) */}
-      <div className="bg-[#0B2241] text-white text-xs border-b border-white/10">
+      {/* Level 1: Top Utility Navigation Bar (Desktop/Tablet) */}
+      <div className="hidden md:block bg-[#0B2241] text-white text-xs border-b border-white/10">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 h-9 flex items-center justify-between gap-2">
           <div className="hidden md:flex items-center gap-2 text-amber-200/95 font-medium tracking-wide truncate">
             <span className="inline-block w-2 h-2 rounded-full bg-[#FF6B00]" />
@@ -519,18 +519,41 @@ export function SiteHeader() {
               </Link>
             </div>
 
-            <div className="p-4 bg-slate-50 border-t border-slate-200 space-y-2">
+            <div className="p-4 bg-slate-50 border-t border-slate-200 space-y-2.5">
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    toggleLang();
+                  }}
+                  className="flex items-center justify-center gap-1.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-[#0B2241] hover:bg-slate-100"
+                >
+                  <Globe className="w-3.5 h-3.5 text-[#FF6B00]" />
+                  <span>{lang === "en" ? "हिंदी" : lang === "hi" ? "ਪੰਜਾਬੀ" : "English"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    setSearchOpen(true);
+                  }}
+                  className="flex items-center justify-center gap-1.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-[#0B2241] hover:bg-slate-100"
+                >
+                  <Search className="w-3.5 h-3.5 text-[#0B2241]" />
+                  <span>{t("Search", "खोजें")}</span>
+                </button>
+              </div>
               <Link
                 href="/join"
                 onClick={() => setDrawerOpen(false)}
-                className="block w-full text-center bg-[#FF6B00] hover:bg-[#e05e00] text-white font-bold py-2.5 rounded-md"
+                className="block w-full text-center bg-[#FF6B00] hover:bg-[#e05e00] text-white font-bold py-2.5 rounded-xl shadow-sm"
               >
                 {t("Join the Party", "पार्टी की सदस्यता लें")}
               </Link>
               <Link
                 href="/donation"
                 onClick={() => setDrawerOpen(false)}
-                className="block w-full text-center border border-[#138808] text-[#138808] font-bold py-2.5 rounded-md"
+                className="block w-full text-center border border-[#138808] bg-white text-[#138808] font-bold py-2.5 rounded-xl"
               >
                 {t("Donation Information", "सहयोग जानकारी")}
               </Link>

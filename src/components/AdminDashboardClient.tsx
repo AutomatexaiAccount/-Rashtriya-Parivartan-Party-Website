@@ -102,6 +102,13 @@ export function AdminDashboardClient() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [newMenuOpen, setNewMenuOpen] = useState(false);
+  const [editingPage, setEditingPage] = useState<{
+    slug: string;
+    title_en: string;
+    title_hi: string;
+    content_en: string;
+    content_hi: string;
+  } | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -455,7 +462,7 @@ export function AdminDashboardClient() {
       {/* Sidebar */}
       <aside
         aria-label="Admin navigation"
-        className={`fixed lg:sticky top-0 left-0 z-40 h-screen bg-white border-r border-[#E2E8F0] text-slate-700 shrink-0 flex flex-col shadow-sm transition-all duration-200 ${
+        className={`fixed lg:sticky lg:self-start top-0 left-0 z-40 h-screen bg-white border-r border-[#E2E8F0] text-slate-700 shrink-0 flex flex-col shadow-sm transition-all duration-200 ${
           sidebarCollapsed ? "lg:w-20" : "lg:w-64"
         } w-64 ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
       >
@@ -1294,13 +1301,12 @@ export function AdminDashboardClient() {
                 }}
                 className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4 shadow-xs"
               >
-                <h2 className="text-sm font-extrabold text-[#0B2241]">Add Photo or Video</h2>
+                <h2 className="text-sm font-extrabold text-[#0B2241]">Add Photo</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-slate-600 mb-1">Media Type</label>
                     <select value={galleryForm.media_type} onChange={(e) => setGalleryForm({ ...galleryForm, media_type: e.target.value })} className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
                       <option value="photo">Photo</option>
-                      <option value="video">Video</option>
                     </select>
                   </div>
                   <div>
@@ -1316,7 +1322,7 @@ export function AdminDashboardClient() {
                     <input value={galleryForm.title_hi} onChange={(e) => setGalleryForm({ ...galleryForm, title_hi: e.target.value })} className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-600 mb-1">Image / Video URL *</label>
+                    <label className="block text-xs font-bold text-slate-600 mb-1">Image URL *</label>
                     <input required value={galleryForm.media_url} onChange={(e) => setGalleryForm({ ...galleryForm, media_url: e.target.value })} className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
                   </div>
                   <div className="flex items-end">
@@ -1537,12 +1543,144 @@ export function AdminDashboardClient() {
           {/* PAGES */}
           {tab === "pages" && (
             <div className="space-y-4">
-              {data.pages.filter(matchesSearch).map((p) => (
-                <div key={String(p.slug)} className="bg-white border border-slate-200 rounded-xl p-5 space-y-2 shadow-xs">
-                  <div className="font-bold text-sm text-[#0B2241]">{String(p.title_en)} / {String(p.title_hi)}</div>
-                  <p className="text-xs text-slate-600">{String(p.content_en)}</p>
-                </div>
-              ))}
+              {data.pages.filter(matchesSearch).map((p) => {
+                const slug = String(p.slug);
+                const isEditing = editingPage?.slug === slug;
+                return (
+                  <div
+                    key={slug}
+                    className="bg-white border border-[#E2E8F0] rounded-xl p-5 space-y-3 shadow-xs"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <div className="font-bold text-sm text-[#0B1F3A]">
+                          {String(p.title_en)} / {String(p.title_hi)}
+                        </div>
+                        <div className="text-[11px] text-slate-400 font-mono">
+                          /wings/{slug}
+                        </div>
+                      </div>
+                      {!isEditing && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setEditingPage({
+                              slug,
+                              title_en: String(p.title_en || ""),
+                              title_hi: String(p.title_hi || ""),
+                              content_en: String(p.content_en || ""),
+                              content_hi: String(p.content_hi || ""),
+                            })
+                          }
+                          className="px-3 py-1.5 rounded-lg bg-[#FFF1E6] text-[#C2410C] hover:bg-[#FF7A1A] hover:text-white text-xs font-bold transition-colors shrink-0"
+                        >
+                          Edit
+                        </button>
+                      )}
+                    </div>
+
+                    {isEditing ? (
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          if (!editingPage) return;
+                          askConfirm({
+                            title: "Save Wing Page?",
+                            message: `Update content for "${editingPage.title_en}"?`,
+                            confirmLabel: "Yes, Save",
+                            variant: "success",
+                            onConfirm: async () => {
+                              await mutate(
+                                "page",
+                                "update",
+                                editingPage,
+                                "Saved!",
+                                "Wing page content updated."
+                              );
+                              setEditingPage(null);
+                            },
+                          });
+                        }}
+                        className="space-y-3 pt-2 border-t border-slate-100"
+                      >
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                              Title (English)
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              value={editingPage.title_en}
+                              onChange={(e) =>
+                                setEditingPage({ ...editingPage, title_en: e.target.value })
+                              }
+                              className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                              Title (Hindi)
+                            </label>
+                            <input
+                              type="text"
+                              value={editingPage.title_hi}
+                              onChange={(e) =>
+                                setEditingPage({ ...editingPage, title_hi: e.target.value })
+                              }
+                              className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs"
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                            Description (English)
+                          </label>
+                          <textarea
+                            rows={3}
+                            required
+                            value={editingPage.content_en}
+                            onChange={(e) =>
+                              setEditingPage({ ...editingPage, content_en: e.target.value })
+                            }
+                            className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                            Description (Hindi)
+                          </label>
+                          <textarea
+                            rows={3}
+                            value={editingPage.content_hi}
+                            onChange={(e) =>
+                              setEditingPage({ ...editingPage, content_hi: e.target.value })
+                            }
+                            className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs"
+                          />
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="submit"
+                            className="px-4 py-2 rounded-lg bg-[#0B1F3A] text-white text-xs font-bold hover:bg-[#13315C]"
+                          >
+                            Save Changes
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingPage(null)}
+                            className="px-4 py-2 rounded-lg border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </form>
+                    ) : (
+                      <p className="text-xs text-slate-600">{String(p.content_en)}</p>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           )}
 

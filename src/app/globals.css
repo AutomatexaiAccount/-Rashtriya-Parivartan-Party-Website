@@ -142,3 +142,13 @@ main, section {
     overflow-wrap: anywhere;
   }
 }
+
+/* Hide Google Translate top banner bar */
+.goog-te-banner-frame.skiptranslate,
+iframe.goog-te-banner-frame,
+.VIpgJd-ZVi9od-ORHb-OEVmcd {
+  display: none !important;
+}
+body {
+  top: 0px !important;
+}

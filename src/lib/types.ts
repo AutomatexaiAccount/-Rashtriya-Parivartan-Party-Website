@@ -1,4 +1,4 @@
-export type Lang = "en" | "hi";
+export type Lang = "en" | "hi" | "pa";
 
 export interface Banner {
   id: number;

@@ -142,12 +142,12 @@ export default async function MediaCategoryPage({
                 key={item.id}
                 className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs hover:shadow-md transition-shadow flex flex-col"
               >
-                <div className="relative h-48 bg-slate-100">
+                <div className="relative h-52 bg-slate-50 border-b border-slate-100">
                   <Image
                     src={item.image_url || "/images/president-banner.jpeg"}
                     alt={item.title_en}
                     fill
-                    className="object-cover"
+                    className="object-contain p-1"
                   />
                 </div>
                 <div className="p-5 flex-1 flex flex-col justify-between space-y-3">

@@ -56,7 +56,7 @@ export default async function ArticleDetailPage({
               src={article.image_url}
               alt={article.title_en}
               fill
-              className="object-cover"
+              className="object-contain bg-slate-50"
             />
           </div>
         )}
