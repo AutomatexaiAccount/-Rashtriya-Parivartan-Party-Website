@@ -17,6 +17,16 @@ const LanguageContext = createContext<LanguageContextValue>({
   t: (en) => en,
 });
 
+function hideGoogleTranslateBanner() {
+  if (typeof document === "undefined") return;
+  document.body.style.top = "0px";
+  document.querySelectorAll<HTMLElement>(".skiptranslate").forEach((el) => {
+    if (el.id !== "rpp_google_translate_element") {
+      el.style.display = "none";
+    }
+  });
+}
+
 function applyGoogleTranslate(targetLang: Lang) {
   if (typeof window === "undefined") return;
   try {
@@ -27,6 +37,8 @@ function applyGoogleTranslate(targetLang: Lang) {
       select.value = targetLang;
       select.dispatchEvent(new Event("change"));
     }
+    setTimeout(hideGoogleTranslateBanner, 150);
+    setTimeout(hideGoogleTranslateBanner, 600);
   } catch {
     // ignore
   }
