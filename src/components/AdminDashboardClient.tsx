@@ -102,6 +102,26 @@ export function AdminDashboardClient() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [newMenuOpen, setNewMenuOpen] = useState(false);
+  const [memberTodayOnly, setMemberTodayOnly] = useState(false);
+  const [memberVisibleCount, setMemberVisibleCount] = useState(10);
+  const [enquiryFilter, setEnquiryFilter] = useState<"all" | "new" | "resolved">("all");
+  const [enquiryTodayOnly, setEnquiryTodayOnly] = useState(false);
+  const [enquiryVisibleCount, setEnquiryVisibleCount] = useState(10);
+  const [stateFilter, setStateFilter] = useState<"all" | "active" | "pending_setup">("all");
+  const [stateForm, setStateForm] = useState({
+    name_en: "",
+    name_hi: "",
+    status: "pending_setup",
+  });
+  const [editingState, setEditingState] = useState<{
+    id: number;
+    name_en: string;
+    name_hi: string;
+    status: string;
+    office_address: string;
+    contact_phone: string;
+    contact_email: string;
+  } | null>(null);
   const [editingPage, setEditingPage] = useState<{
     slug: string;
     title_en: string;
@@ -412,9 +432,29 @@ export function AdminDashboardClient() {
   const matchesSearch = (obj: Record<string, unknown>) =>
     !q || JSON.stringify(obj).toLowerCase().includes(q);
 
-  const filteredMembers = data.memberships.filter(
-    (m) => (memberFilter === "all" ? true : m.status === memberFilter) && matchesSearch(m)
-  );
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const filteredMembers = data.memberships.filter((m) => {
+    const statusOk = memberFilter === "all" ? true : m.status === memberFilter;
+    const todayOk = !memberTodayOnly
+      ? true
+      : String(m.created_at || "").slice(0, 10) === todayIso;
+    return statusOk && todayOk && matchesSearch(m);
+  });
+  const visibleMembers = filteredMembers.slice(0, memberVisibleCount);
+
+  const filteredEnquiries = data.enquiries.filter((e) => {
+    const statusOk =
+      enquiryFilter === "all"
+        ? true
+        : enquiryFilter === "resolved"
+        ? e.status === "resolved"
+        : e.status !== "resolved";
+    const todayOk = !enquiryTodayOnly
+      ? true
+      : String(e.created_at || "").slice(0, 10) === todayIso;
+    return statusOk && todayOk && matchesSearch(e);
+  });
+  const visibleEnquiries = filteredEnquiries.slice(0, enquiryVisibleCount);
 
   const hour = new Date().getHours();
   const hiGreeting = hour < 12 ? "सुप्रभात" : hour < 17 ? "शुभ दोपहर" : "शुभ संध्या";
@@ -523,7 +563,17 @@ export function AdminDashboardClient() {
                           isActive ? "text-[#FF7A1A]" : "text-slate-400"
                         }`}
                       />
-                      {!sidebarCollapsed && <span>{item.label}</span>}
+                      {!sidebarCollapsed && <span className="flex-1 text-left">{item.label}</span>}
+                      {!sidebarCollapsed && item.key === "enquiries" && data.enquiries.filter((e) => e.status !== "resolved").length > 0 && (
+                        <span className="bg-[#C8102E] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center">
+                          {data.enquiries.filter((e) => e.status !== "resolved").length}
+                        </span>
+                      )}
+                      {!sidebarCollapsed && item.key === "memberships" && data.stats.pendingMemberships > 0 && (
+                        <span className="bg-[#FF7A1A] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center">
+                          {data.stats.pendingMemberships}
+                        </span>
+                      )}
                     </button>
                   );
                 })}
@@ -642,6 +692,55 @@ export function AdminDashboardClient() {
         </header>
 
         <main className="flex-1 p-4 sm:p-8 overflow-y-auto space-y-6">
+          {tab !== "overview" && (
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-[#FFF1E6]/60 border border-[#FF7A1A]/30 rounded-xl px-4 py-2.5 text-xs">
+              <div className="flex items-center gap-2 text-[#0B1F3A]">
+                <span className="font-extrabold text-[#C2410C]">Where this appears:</span>
+                <span className="font-medium text-slate-700">
+                  {tab === "banners" && "Homepage top hero slider (/)"}
+                  {tab === "news" && "Media pages (/media/press-releases, /media/speeches, /media/latest-news, etc.) & Homepage Latest Updates"}
+                  {tab === "events" && "Events & Activities page (/events)"}
+                  {tab === "leaders" && "National Leadership (/leadership) & Organization (/organization)"}
+                  {tab === "memberships" && "Applications submitted from Join the Party (/join) — approve/reject here"}
+                  {tab === "enquiries" && "Messages submitted from Contact Us (/contact)"}
+                  {tab === "states" && "State & District Organizations (/states)"}
+                  {tab === "pages" && "About Party & Wings pages (/wings/national-council, /wings/womens-wing, etc.)"}
+                  {tab === "gallery" && "Photo & Media Gallery (/gallery & /media/photo-gallery)"}
+                  {tab === "settings" && "Footer, Contact Us (/contact), Floating Social Bar & Constitution PDF"}
+                  {tab === "admins" && "CMS Login access (/admin/login) & role permissions"}
+                </span>
+              </div>
+              <Link
+                href={
+                  tab === "banners"
+                    ? "/"
+                    : tab === "news"
+                    ? "/media/press-releases"
+                    : tab === "events"
+                    ? "/events"
+                    : tab === "leaders"
+                    ? "/leadership"
+                    : tab === "memberships"
+                    ? "/join"
+                    : tab === "enquiries" || tab === "settings"
+                    ? "/contact"
+                    : tab === "states"
+                    ? "/states"
+                    : tab === "pages"
+                    ? "/wings/national-council"
+                    : tab === "gallery"
+                    ? "/gallery"
+                    : "/"
+                }
+                target="_blank"
+                className="inline-flex items-center gap-1 font-bold text-[#FF7A1A] hover:underline shrink-0"
+              >
+                <span>Open Page</span>
+                <ExternalLink className="w-3 h-3" />
+              </Link>
+            </div>
+          )}
+
           {/* OVERVIEW */}
           {tab === "overview" && (
             <div className="space-y-6">
@@ -1368,16 +1467,48 @@ export function AdminDashboardClient() {
           {/* MEMBERSHIPS */}
           {tab === "memberships" && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="text-xs font-bold text-slate-600">
-                  Showing {filteredMembers.length} applications
+                  Showing {visibleMembers.length} of {filteredMembers.length} applications
                 </span>
-                <select value={memberFilter} onChange={(e) => setMemberFilter(e.target.value)} className="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold">
-                  <option value="all">All Statuses</option>
-                  <option value="pending">Pending</option>
-                  <option value="approved">Approved</option>
-                  <option value="rejected">Rejected</option>
-                </select>
+                <div className="flex flex-wrap items-center gap-2">
+                  {[
+                    { key: "all", label: "All" },
+                    { key: "pending", label: "Pending" },
+                    { key: "approved", label: "Approved" },
+                    { key: "rejected", label: "Declined" },
+                  ].map((f) => (
+                    <button
+                      key={f.key}
+                      type="button"
+                      onClick={() => {
+                        setMemberFilter(f.key);
+                        setMemberVisibleCount(10);
+                      }}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
+                        memberFilter === f.key
+                          ? "bg-[#0B1F3A] text-white border-[#0B1F3A]"
+                          : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMemberTodayOnly((v) => !v);
+                      setMemberVisibleCount(10);
+                    }}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
+                      memberTodayOnly
+                        ? "bg-[#FF7A1A] text-white border-[#FF7A1A]"
+                        : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                    }`}
+                  >
+                    Today
+                  </button>
+                </div>
               </div>
               <div className="bg-white border border-slate-200 rounded-2xl overflow-x-auto shadow-xs">
                 <table className="w-full text-xs text-left">
@@ -1392,7 +1523,7 @@ export function AdminDashboardClient() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {filteredMembers.map((m) => (
+                    {visibleMembers.map((m) => (
                       <tr key={String(m.id)} className="hover:bg-slate-50/70">
                         <td className="p-3.5 font-mono font-bold text-[#0B2241]">{String(m.application_no)}</td>
                         <td className="p-3.5">
@@ -1461,82 +1592,409 @@ export function AdminDashboardClient() {
                   </tbody>
                 </table>
               </div>
+              {filteredMembers.length > memberVisibleCount && (
+                <div className="flex justify-center pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setMemberVisibleCount((c) => c + 10)}
+                    className="px-5 py-2 rounded-xl bg-white border border-slate-200 hover:border-[#0B1F3A] text-xs font-bold text-[#0B1F3A] shadow-xs transition-colors"
+                  >
+                    View More ({filteredMembers.length - memberVisibleCount} remaining)
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
           {/* ENQUIRIES */}
           {tab === "enquiries" && (
-            <div className="space-y-3">
-              {data.enquiries.filter(matchesSearch).map((q) => (
-                <div key={String(q.id)} className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
-                  <div className="space-y-1">
-                    <div className="font-bold text-sm text-[#0B2241]">{String(q.subject)}</div>
-                    <div className="text-xs text-slate-600">{String(q.name)} • {String(q.phone)} • {String(q.email)}</div>
-                    <p className="text-xs text-slate-700">{String(q.message)}</p>
-                  </div>
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="text-xs font-bold text-slate-600">
+                  Showing {visibleEnquiries.length} of {filteredEnquiries.length} enquiries
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  {[
+                    { key: "all" as const, label: "All" },
+                    { key: "new" as const, label: "New" },
+                    { key: "resolved" as const, label: "Resolved" },
+                  ].map((f) => (
+                    <button
+                      key={f.key}
+                      type="button"
+                      onClick={() => {
+                        setEnquiryFilter(f.key);
+                        setEnquiryVisibleCount(10);
+                      }}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
+                        enquiryFilter === f.key
+                          ? "bg-[#0B1F3A] text-white border-[#0B1F3A]"
+                          : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
                   <button
                     type="button"
-                    onClick={() =>
-                      askConfirm({
-                        title: "Mark Enquiry Resolved?",
-                        message: `Mark enquiry from "${String(q.name)}" as resolved?`,
-                        confirmLabel: "Yes, Resolve",
-                        variant: "success",
-                        onConfirm: () => mutate("enquiry", "update", { id: q.id, status: "resolved" }, "Resolved!", "Enquiry status updated to resolved."),
-                      })
-                    }
-                    className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-green-100 text-xs font-bold text-[#0B2241] shrink-0"
+                    onClick={() => {
+                      setEnquiryTodayOnly((v) => !v);
+                      setEnquiryVisibleCount(10);
+                    }}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
+                      enquiryTodayOnly
+                        ? "bg-[#FF7A1A] text-white border-[#FF7A1A]"
+                        : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                    }`}
                   >
-                    Status: {String(q.status)} (Mark Resolved)
+                    Today
                   </button>
                 </div>
-              ))}
-              {data.enquiries.length === 0 && (
-                <div className="bg-white border border-slate-200 rounded-xl p-6 text-sm text-slate-500">No enquiries yet.</div>
+              </div>
+
+              {visibleEnquiries.map((q) => {
+                const isResolved = q.status === "resolved";
+                const senderName = String(q.name || "Citizen");
+                return (
+                  <div
+                    key={String(q.id)}
+                    className={`bg-white border rounded-2xl p-5 shadow-xs transition-all space-y-3 ${
+                      isResolved
+                        ? "border-slate-200 opacity-85"
+                        : "border-l-4 border-l-[#C8102E] border-slate-200"
+                    }`}
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                      <div className="flex items-start gap-3">
+                        <div className="w-10 h-10 rounded-full bg-[#0B1F3A] text-white font-bold text-sm flex items-center justify-center shrink-0">
+                          {senderName.charAt(0).toUpperCase()}
+                        </div>
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="font-extrabold text-sm text-[#0B1F3A]">
+                              {String(q.subject || "General Enquiry")}
+                            </h3>
+                            <span
+                              className={`text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full ${
+                                isResolved
+                                  ? "bg-emerald-100 text-[#166534]"
+                                  : "bg-red-100 text-[#C8102E]"
+                              }`}
+                            >
+                              {isResolved ? "Resolved" : "New"}
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                            <span className="font-semibold text-[#0B1F3A]">{senderName}</span>
+                            {q.phone ? (
+                              <a
+                                href={`tel:${String(q.phone)}`}
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium"
+                              >
+                                {String(q.phone)}
+                              </a>
+                            ) : null}
+                            {q.email ? (
+                              <a
+                                href={`mailto:${String(q.email)}`}
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium"
+                              >
+                                {String(q.email)}
+                              </a>
+                            ) : null}
+                          </div>
+                        </div>
+                      </div>
+
+                      {!isResolved ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            askConfirm({
+                              title: "Mark Enquiry Resolved?",
+                              message: `Mark enquiry from "${senderName}" as resolved?`,
+                              confirmLabel: "Yes, Resolve",
+                              variant: "success",
+                              onConfirm: () =>
+                                mutate(
+                                  "enquiry",
+                                  "update",
+                                  { id: q.id, status: "resolved" },
+                                  "Resolved!",
+                                  "Enquiry status updated to resolved."
+                                ),
+                            })
+                          }
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#16A34A] hover:bg-green-700 text-white text-xs font-bold shadow-xs transition-colors shrink-0"
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                          <span>Mark Resolved</span>
+                        </button>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-50 text-[#166534] text-xs font-bold shrink-0">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>Completed</span>
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="bg-slate-50 border border-slate-100 rounded-xl p-3.5 text-xs text-slate-700 leading-relaxed">
+                      {String(q.message)}
+                    </div>
+                  </div>
+                );
+              })}
+              {filteredEnquiries.length === 0 && (
+                <div className="bg-white border border-slate-200 rounded-xl p-6 text-sm text-slate-500">
+                  No enquiries found.
+                </div>
+              )}
+              {filteredEnquiries.length > enquiryVisibleCount && (
+                <div className="flex justify-center pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setEnquiryVisibleCount((c) => c + 10)}
+                    className="px-5 py-2 rounded-xl bg-white border border-slate-200 hover:border-[#0B1F3A] text-xs font-bold text-[#0B1F3A] shadow-xs transition-colors"
+                  >
+                    View More ({filteredEnquiries.length - enquiryVisibleCount} remaining)
+                  </button>
+                </div>
               )}
             </div>
           )}
 
           {/* STATES */}
           {tab === "states" && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {data.states.filter(matchesSearch).map((s) => (
-                <div key={String(s.id)} className="bg-white border border-slate-200 rounded-xl p-4 flex items-center justify-between shadow-xs">
+            <div className="space-y-6">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  askConfirm({
+                    title: "Add State / Unit?",
+                    message: `Add "${stateForm.name_en}" to States & Units?`,
+                    confirmLabel: "Yes, Add State",
+                    variant: "success",
+                    onConfirm: async () => {
+                      await mutate("state", "create", stateForm, "Added!", "State/Unit added.");
+                      setStateForm({ name_en: "", name_hi: "", status: "pending_setup" });
+                    },
+                  });
+                }}
+                className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4 shadow-xs"
+              >
+                <h2 className="text-sm font-extrabold text-[#0B1F3A]">Add State / Union Territory Unit</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <div className="font-bold text-sm text-[#0B2241]">{String(s.name_en)} ({String(s.name_hi)})</div>
-                    <div className="text-xs text-slate-500">Status: <span className="font-semibold">{String(s.status)}</span></div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1">State Name (English) *</label>
+                    <input
+                      required
+                      value={stateForm.name_en}
+                      onChange={(e) => setStateForm({ ...stateForm, name_en: e.target.value })}
+                      placeholder="e.g. Uttar Pradesh"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                    />
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const nextStatus = s.status === "active" ? "pending_setup" : "active";
-                      askConfirm({
-                        title: "Update State Status?",
-                        message: `Change ${String(s.name_en)} status to "${nextStatus}"?`,
-                        confirmLabel: "Yes, Update",
-                        variant: "primary",
-                        onConfirm: () =>
-                          mutate(
-                            "state",
-                            "update",
-                            {
-                              id: s.id,
-                              office_address: s.office_address,
-                              contact_phone: s.contact_phone,
-                              contact_email: s.contact_email,
-                              status: nextStatus,
-                            },
-                            "Updated!",
-                            `${String(s.name_en)} status updated to ${nextStatus}.`
-                          ),
-                      });
-                    }}
-                    className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-orange-100 text-xs font-bold text-[#0B2241]"
-                  >
-                    Toggle Active
-                  </button>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1">State Name (Hindi)</label>
+                    <input
+                      value={stateForm.name_hi}
+                      onChange={(e) => setStateForm({ ...stateForm, name_hi: e.target.value })}
+                      placeholder="e.g. उत्तर प्रदेश"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1">Initial Status</label>
+                    <select
+                      value={stateForm.status}
+                      onChange={(e) => setStateForm({ ...stateForm, status: e.target.value })}
+                      className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"
+                    >
+                      <option value="pending_setup">pending_setup</option>
+                      <option value="active">active</option>
+                    </select>
+                  </div>
                 </div>
-              ))}
+                <button type="submit" className="bg-[#0B1F3A] hover:bg-[#13315C] text-white text-xs font-bold px-5 py-2.5 rounded-lg">
+                  Add State / Unit
+                </button>
+              </form>
+
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="text-xs font-bold text-slate-600">
+                  Showing{" "}
+                  {
+                    data.states.filter(
+                      (s) =>
+                        (stateFilter === "all" ? true : s.status === stateFilter) &&
+                        matchesSearch(s)
+                    ).length
+                  }{" "}
+                  units
+                </span>
+                <div className="flex items-center gap-2">
+                  {[
+                    { key: "all" as const, label: "All" },
+                    { key: "active" as const, label: "Active" },
+                    { key: "pending_setup" as const, label: "Pending" },
+                  ].map((f) => (
+                    <button
+                      key={f.key}
+                      type="button"
+                      onClick={() => setStateFilter(f.key)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
+                        stateFilter === f.key
+                          ? "bg-[#0B1F3A] text-white border-[#0B1F3A]"
+                          : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {data.states
+                  .filter(
+                    (s) =>
+                      (stateFilter === "all" ? true : s.status === stateFilter) &&
+                      matchesSearch(s)
+                  )
+                  .map((s) => {
+                  const isEditing = editingState?.id === Number(s.id);
+                  return (
+                    <div key={String(s.id)} className="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="font-bold text-sm text-[#0B2241] truncate">
+                            {String(s.name_en)} ({String(s.name_hi)})
+                          </div>
+                          <div className="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
+                            <span>Status:</span>
+                            <span
+                              className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                                s.status === "active"
+                                  ? "bg-emerald-100 text-[#166534]"
+                                  : "bg-red-100 text-[#C8102E]"
+                              }`}
+                            >
+                              {String(s.status)}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const nextStatus = s.status === "active" ? "pending_setup" : "active";
+                              askConfirm({
+                                title: "Update State Status?",
+                                message: `Change ${String(s.name_en)} status to "${nextStatus}"?`,
+                                confirmLabel: "Yes, Update",
+                                variant: "primary",
+                                onConfirm: () =>
+                                  mutate(
+                                    "state",
+                                    "update",
+                                    {
+                                      id: s.id,
+                                      office_address: s.office_address,
+                                      contact_phone: s.contact_phone,
+                                      contact_email: s.contact_email,
+                                      status: nextStatus,
+                                    },
+                                    "Updated!",
+                                    `${String(s.name_en)} status updated to ${nextStatus}.`
+                                  ),
+                              });
+                            }}
+                            className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-orange-100 text-xs font-bold text-[#0B2241]"
+                          >
+                            Toggle Active
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEditingState({
+                                id: Number(s.id),
+                                name_en: String(s.name_en || ""),
+                                name_hi: String(s.name_hi || ""),
+                                status: String(s.status || "pending_setup"),
+                                office_address: String(s.office_address || ""),
+                                contact_phone: String(s.contact_phone || ""),
+                                contact_email: String(s.contact_email || ""),
+                              })
+                            }
+                            className="px-2.5 py-1.5 rounded-lg bg-[#FFF1E6] text-[#C2410C] hover:bg-[#FF7A1A] hover:text-white text-xs font-bold transition-colors"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              askConfirm({
+                                title: "Delete State / Unit?",
+                                message: `Delete "${String(s.name_en)}" permanently?`,
+                                confirmLabel: "Yes, Delete",
+                                variant: "danger",
+                                onConfirm: () => mutate("state", "delete", { id: s.id }, "Deleted", "State/Unit removed."),
+                              })
+                            }
+                            aria-label="Delete state"
+                            className="p-1.5 rounded-lg text-red-600 hover:bg-red-50"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+
+                      {isEditing && editingState && (
+                        <form
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            askConfirm({
+                              title: "Save State Changes?",
+                              message: `Update "${editingState.name_en}"?`,
+                              confirmLabel: "Yes, Save",
+                              variant: "success",
+                              onConfirm: async () => {
+                                await mutate("state", "update", editingState, "Saved!", "State/Unit updated.");
+                                setEditingState(null);
+                              },
+                            });
+                          }}
+                          className="pt-3 border-t border-slate-100 space-y-2.5"
+                        >
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <input
+                              required
+                              value={editingState.name_en}
+                              onChange={(e) => setEditingState({ ...editingState, name_en: e.target.value })}
+                              placeholder="Name (English)"
+                              className="px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs"
+                            />
+                            <input
+                              value={editingState.name_hi}
+                              onChange={(e) => setEditingState({ ...editingState, name_hi: e.target.value })}
+                              placeholder="Name (Hindi)"
+                              className="px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs"
+                            />
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <button type="submit" className="px-3 py-1.5 rounded-lg bg-[#0B1F3A] text-white text-xs font-bold">
+                              Save
+                            </button>
+                            <button type="button" onClick={() => setEditingState(null)} className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600">
+                              Cancel
+                            </button>
+                          </div>
+                        </form>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           )}
 
@@ -1701,17 +2159,50 @@ export function AdminDashboardClient() {
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {[
-                  { key: "official_email", label: "Official Email" },
-                  { key: "official_phone", label: "Official Phone" },
-                  { key: "facebook_url", label: "Facebook URL" },
-                  { key: "twitter_url", label: "X (Twitter) URL" },
-                  { key: "instagram_url", label: "Instagram URL" },
-                  { key: "youtube_url", label: "YouTube URL" },
-                  { key: "maps_embed_url", label: "Google Maps Embed URL" },
-                  { key: "constitution_pdf_url", label: "Approved Constitution PDF URL" },
+                  {
+                    key: "official_email",
+                    label: "Official Email",
+                    hint: "Shows on: Footer & Contact Us (/contact)",
+                  },
+                  {
+                    key: "official_phone",
+                    label: "Official Phone",
+                    hint: "Shows on: Footer & Contact Us (/contact)",
+                  },
+                  {
+                    key: "facebook_url",
+                    label: "Facebook URL",
+                    hint: "Shows on: Floating Social Bar & Footer",
+                  },
+                  {
+                    key: "twitter_url",
+                    label: "X (Twitter) URL",
+                    hint: "Shows on: Floating Social Bar & Footer",
+                  },
+                  {
+                    key: "instagram_url",
+                    label: "Instagram URL",
+                    hint: "Shows on: Floating Social Bar & Footer",
+                  },
+                  {
+                    key: "youtube_url",
+                    label: "YouTube URL",
+                    hint: "Shows on: Floating Social Bar & Footer",
+                  },
+                  {
+                    key: "maps_embed_url",
+                    label: "Google Maps Embed URL",
+                    hint: "Shows on: Contact Us page (/contact) map",
+                  },
+                  {
+                    key: "constitution_pdf_url",
+                    label: "Approved Constitution PDF URL",
+                    hint: "Shows on: Constitution page (/constitution) download",
+                  },
                 ].map((f) => (
                   <div key={f.key}>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">{f.label}</label>
+                    <label className="block text-xs font-bold text-slate-700 mb-0.5">{f.label}</label>
+                    <p className="text-[11px] text-slate-400 mb-1.5">{f.hint}</p>
                     <input
                       value={settingsForm[f.key] || ""}
                       onChange={(e) => setSettingsForm({ ...settingsForm, [f.key]: e.target.value })}
@@ -1760,6 +2251,17 @@ export function AdminDashboardClient() {
                   </tbody>
                 </table>
               </div>
+              {filteredMembers.length > memberVisibleCount && (
+                <div className="flex justify-center pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setMemberVisibleCount((c) => c + 10)}
+                    className="px-5 py-2 rounded-xl bg-white border border-slate-200 hover:border-[#0B1F3A] text-xs font-bold text-[#0B1F3A] shadow-xs transition-colors"
+                  >
+                    View More ({filteredMembers.length - memberVisibleCount} remaining)
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
@@ -1952,6 +2454,17 @@ export function AdminDashboardClient() {
                   </tbody>
                 </table>
               </div>
+              {filteredMembers.length > memberVisibleCount && (
+                <div className="flex justify-center pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setMemberVisibleCount((c) => c + 10)}
+                    className="px-5 py-2 rounded-xl bg-white border border-slate-200 hover:border-[#0B1F3A] text-xs font-bold text-[#0B1F3A] shadow-xs transition-colors"
+                  >
+                    View More ({filteredMembers.length - memberVisibleCount} remaining)
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </main>

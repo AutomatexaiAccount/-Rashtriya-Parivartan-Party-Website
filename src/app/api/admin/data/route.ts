@@ -324,10 +324,35 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ success: true });
       }
 
+      if (entity === "state" && action === "create") {
+        const nameEn = String(payload.name_en || "").trim();
+        const slug = nameEn.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || `state-${Date.now()}`;
+        const { data: inserted, error: insertErr } = await sb
+          .from("states")
+          .insert({
+            name_en: nameEn,
+            name_hi: String(payload.name_hi || nameEn),
+            slug,
+            status: String(payload.status || "pending_setup"),
+            office_address: String(payload.office_address || ""),
+            contact_phone: String(payload.contact_phone || ""),
+            contact_email: String(payload.contact_email || ""),
+          })
+          .select("id")
+          .single();
+        if (insertErr) {
+          return NextResponse.json({ error: insertErr.message }, { status: 500 });
+        }
+        await logSupabaseActivity(session.email, "CREATE", "state", String(inserted?.id || ""), nameEn);
+        return NextResponse.json({ success: true });
+      }
+
       if (entity === "state" && action === "update") {
         await sb
           .from("states")
           .update({
+            ...(payload.name_en ? { name_en: String(payload.name_en) } : {}),
+            ...(payload.name_hi !== undefined ? { name_hi: String(payload.name_hi) } : {}),
             office_address: String(payload.office_address || ""),
             contact_phone: String(payload.contact_phone || ""),
             contact_email: String(payload.contact_email || ""),
@@ -335,6 +360,12 @@ export async function POST(req: NextRequest) {
           })
           .eq("id", Number(payload.id));
         await logSupabaseActivity(session.email, "UPDATE", "state", String(payload.id));
+        return NextResponse.json({ success: true });
+      }
+
+      if (entity === "state" && action === "delete") {
+        await sb.from("states").delete().eq("id", Number(payload.id));
+        await logSupabaseActivity(session.email, "DELETE", "state", String(payload.id));
         return NextResponse.json({ success: true });
       }
 
@@ -535,17 +566,58 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: true });
     }
 
+    if (entity === "state" && action === "create") {
+      const nameEn = String(payload.name_en || "").trim();
+      const slug = nameEn.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || `state-${Date.now()}`;
+      const info = db
+        .prepare(
+          "INSERT INTO states (name_en, name_hi, slug, unit_type, status, office_address, contact_phone, contact_email) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+        )
+        .run(
+          nameEn,
+          String(payload.name_hi || nameEn),
+          slug,
+          String(payload.unit_type || "State"),
+          String(payload.status || "pending_setup"),
+          String(payload.office_address || ""),
+          String(payload.contact_phone || ""),
+          String(payload.contact_email || "")
+        );
+      logActivity(session.email, "CREATE", "state", String(info.lastInsertRowid), nameEn);
+      return NextResponse.json({ success: true });
+    }
+
     if (entity === "state" && action === "update") {
-      db.prepare(
-        "UPDATE states SET office_address = ?, contact_phone = ?, contact_email = ?, status = ? WHERE id = ?"
-      ).run(
-        String(payload.office_address || ""),
-        String(payload.contact_phone || ""),
-        String(payload.contact_email || ""),
-        String(payload.status || "pending_setup"),
-        Number(payload.id)
-      );
+      if (payload.name_en) {
+        db.prepare(
+          "UPDATE states SET name_en = ?, name_hi = ?, office_address = ?, contact_phone = ?, contact_email = ?, status = ? WHERE id = ?"
+        ).run(
+          String(payload.name_en),
+          String(payload.name_hi || ""),
+          String(payload.office_address || ""),
+          String(payload.contact_phone || ""),
+          String(payload.contact_email || ""),
+          String(payload.status || "pending_setup"),
+          Number(payload.id)
+        );
+      } else {
+        db.prepare(
+          "UPDATE states SET office_address = ?, contact_phone = ?, contact_email = ?, status = ? WHERE id = ?"
+        ).run(
+          String(payload.office_address || ""),
+          String(payload.contact_phone || ""),
+          String(payload.contact_email || ""),
+          String(payload.status || "pending_setup"),
+          Number(payload.id)
+        );
+      }
       logActivity(session.email, "UPDATE", "state", String(payload.id));
+      return NextResponse.json({ success: true });
+    }
+
+    if (entity === "state" && action === "delete") {
+      db.prepare("DELETE FROM states WHERE id = ?").run(Number(payload.id));
+      logActivity(session.email, "DELETE", "state", String(payload.id));
       return NextResponse.json({ success: true });
     }
 
