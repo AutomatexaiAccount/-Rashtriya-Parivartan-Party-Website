@@ -338,13 +338,6 @@ export function HomeClient({
                     )}
                   </p>
                 </div>
-                <Link
-                  href="/join"
-                  className="shrink-0 inline-flex items-center gap-2 bg-white hover:bg-amber-50 text-[#0B2241] text-xs sm:text-sm font-extrabold px-5 py-3 rounded-xl shadow-lg transition-all"
-                >
-                  <UserPlus className="w-4 h-4 text-[#C8102E]" />
-                  <span>{t("Become an Active Worker", "सक्रिय कार्यकर्ता बनें")}</span>
-                </Link>
               </div>
             </div>
           </Reveal>
@@ -806,34 +799,18 @@ export function HomeClient({
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-3 max-w-xl">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-3 max-w-md">
               <Link
-                href="/join#membership-form"
+                href="/contact"
                 className="py-3.5 px-4 bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider rounded-md shadow-lg text-center transition-transform hover:-translate-y-0.5"
               >
-                {t("Join as Volunteer", "स्वयंसेवक बनें")}
-              </Link>
-              <Link
-                href="/join"
-                className="py-3.5 px-4 bg-[#E11D48] hover:bg-[#BE123C] text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider rounded-md shadow-lg text-center transition-transform hover:-translate-y-0.5"
-              >
-                {t("Become a Member", "सदस्य बनें")}
+                {t("Contact Us", "संपर्क करें")}
               </Link>
               <Link
                 href="/donation"
                 className="py-3.5 px-4 bg-[#FF6B00] hover:bg-[#e05e00] text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider rounded-md shadow-lg text-center transition-transform hover:-translate-y-0.5 flex items-center justify-center gap-1.5"
               >
                 <span>{t("Make a Donation", "सहयोग करें")}</span>
-              </Link>
-            </div>
-
-            <div className="pt-1">
-              <Link
-                href="/join#status"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-300 hover:text-white transition-colors"
-              >
-                <ShieldCheck className="w-4 h-4" />
-                <span>{t("Already applied? Track Application Status →", "पहले से आवेदन किया है? स्थिति जाँचें →")}</span>
               </Link>
             </div>
           </div>

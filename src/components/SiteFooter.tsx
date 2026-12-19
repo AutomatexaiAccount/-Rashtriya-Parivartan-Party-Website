@@ -146,10 +146,10 @@ export function SiteFooter() {
                 {t("State Websites", "प्रदेश वेबसाइट")}
               </Link>
               <Link
-                href="/join"
+                href="/contact"
                 className="block w-full text-center py-2.5 px-4 rounded-md bg-[#FF6B00] hover:bg-[#e05e00] text-white text-xs font-extrabold tracking-wide transition-colors"
               >
-                {t("Join RPP", "पार्टी से जुड़ें")}
+                {t("Contact Us", "संपर्क करें")}
               </Link>
               <Link
                 href="/donation"
@@ -175,12 +175,6 @@ export function SiteFooter() {
             </div>
 
             <div className="space-y-2 pt-1">
-              <Link
-                href="/join#status"
-                className="block w-full text-center py-2.5 px-4 rounded-md bg-[#0EA5E9] hover:bg-[#0284C7] text-white text-xs font-extrabold tracking-wide transition-colors"
-              >
-                {t("Active Membership Status", "सदस्यता स्थिति जाँचें")}
-              </Link>
               <Link
                 href="/events"
                 className="block w-full text-center py-2.5 px-4 rounded-md bg-[#138808] hover:bg-[#0f6c06] text-white text-xs font-extrabold tracking-wide transition-colors"
@@ -215,16 +209,11 @@ export function SiteFooter() {
 
       {/* Bottom Legal + AutomateX Credit Bar */}
       <div className="border-t border-white/10 bg-[#0B0F19]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-400">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col items-center justify-center text-center gap-2 text-[11px] text-slate-400">
           <div>
             © {new Date().getFullYear()} राष्ट्रीय परिवर्तन पार्टी (अखंड भारत) | Rashtriya Parivartan Party (Akhand Bharat). {t("All Rights Reserved.", "सर्वाधिकार सुरक्षित।")}
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <span>
-              {t("Short Name:", "संक्षिप्त नाम:")}{" "}
-              <span className="text-slate-200 font-semibold">रापपा (अखंड भारत)</span>
-            </span>
-            <span className="text-white/20">|</span>
+          <div className="flex flex-wrap items-center justify-center gap-3">
             <span>
               {t("Developed & Maintained by", "निर्मित एवं अनुरक्षित:")}{" "}
               <a

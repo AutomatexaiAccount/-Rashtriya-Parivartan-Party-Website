@@ -46,7 +46,6 @@ type Tab =
   | "news"
   | "events"
   | "gallery"
-  | "memberships"
   | "enquiries"
   | "states"
   | "pages"
@@ -406,8 +405,7 @@ export function AdminDashboardClient() {
     { key: "leaders", label: "Leadership", subtitle: "Add and manage verified national, state & district leaders", icon: Users },
     { key: "news", label: "News & Press", subtitle: "Publish press releases, speeches, news, and publications", icon: Newspaper },
     { key: "events", label: "Events", subtitle: "Create and manage upcoming and past party events", icon: Calendar },
-    { key: "gallery", label: "Photo & Video", subtitle: "Upload official event photos and video links", icon: Camera },
-    { key: "memberships", label: "Memberships", subtitle: "Review and approve or reject membership applications", icon: UserCheck },
+    { key: "gallery", label: "Photo Gallery", subtitle: "Upload official event photos to the gallery", icon: Camera },
     { key: "enquiries", label: "Enquiries", subtitle: "Track and resolve contact enquiries from citizens", icon: Mail },
     { key: "states", label: "States & Units", subtitle: "Activate or update state and union territory units", icon: MapPin },
     { key: "pages", label: "Wing Pages", subtitle: "View council and wing pages", icon: FileText },
@@ -419,7 +417,7 @@ export function AdminDashboardClient() {
     const role = data?.user?.role || "super_admin";
     if (role === "super_admin") return true;
     if (role === "moderator") {
-      return ["overview", "memberships", "enquiries"].includes(t.key);
+      return ["overview", "enquiries"].includes(t.key);
     }
     if (role === "editor") {
       return ["overview", "banners", "leaders", "news", "events", "gallery", "pages"].includes(t.key);
@@ -474,7 +472,7 @@ export function AdminDashboardClient() {
   const navGroups: Array<{ title: string; keys: Tab[] }> = [
     { title: "Overview", keys: ["overview"] },
     { title: "Content", keys: ["banners", "news", "events"] },
-    { title: "Community", keys: ["leaders", "memberships", "enquiries", "states", "pages"] },
+    { title: "Community", keys: ["leaders", "enquiries", "states", "pages"] },
     { title: "Media", keys: ["gallery"] },
     { title: "Administration", keys: ["settings", "admins"] },
   ];
@@ -567,11 +565,6 @@ export function AdminDashboardClient() {
                       {!sidebarCollapsed && item.key === "enquiries" && data.enquiries.filter((e) => e.status !== "resolved").length > 0 && (
                         <span className="bg-[#C8102E] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center">
                           {data.enquiries.filter((e) => e.status !== "resolved").length}
-                        </span>
-                      )}
-                      {!sidebarCollapsed && item.key === "memberships" && data.stats.pendingMemberships > 0 && (
-                        <span className="bg-[#FF7A1A] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center">
-                          {data.stats.pendingMemberships}
                         </span>
                       )}
                     </button>
@@ -701,7 +694,6 @@ export function AdminDashboardClient() {
                   {tab === "news" && "Media pages (/media/press-releases, /media/speeches, /media/latest-news, etc.) & Homepage Latest Updates"}
                   {tab === "events" && "Events & Activities page (/events)"}
                   {tab === "leaders" && "National Leadership (/leadership) & Organization (/organization)"}
-                  {tab === "memberships" && "Applications submitted from Join the Party (/join) — approve/reject here"}
                   {tab === "enquiries" && "Messages submitted from Contact Us (/contact)"}
                   {tab === "states" && "State & District Organizations (/states)"}
                   {tab === "pages" && "About Party & Wings pages (/wings/national-council, /wings/womens-wing, etc.)"}
@@ -720,8 +712,6 @@ export function AdminDashboardClient() {
                     ? "/events"
                     : tab === "leaders"
                     ? "/leadership"
-                    : tab === "memberships"
-                    ? "/join"
                     : tab === "enquiries" || tab === "settings"
                     ? "/contact"
                     : tab === "states"
@@ -917,13 +907,13 @@ export function AdminDashboardClient() {
 
                   <button
                     type="button"
-                    onClick={() => setTab("memberships")}
+                    onClick={() => setTab("enquiries")}
                     className="inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-white border border-[#E2E8F0] hover:border-[#0B1F3A] text-[#0B1F3A] text-xs font-bold transition-colors"
                   >
-                    <UserCheck className="w-4 h-4 text-[#0B1F3A]" />
-                    <span>Review Membership Applications</span>
+                    <Mail className="w-4 h-4 text-[#0B1F3A]" />
+                    <span>Review Contact Enquiries</span>
                     <span className="bg-[#C8102E] text-white text-[11px] font-bold px-2 py-0.5 rounded-full">
-                      {data.stats.pendingMemberships}
+                      {data.stats.enquiries}
                     </span>
                   </button>
                 </div>
@@ -1465,7 +1455,7 @@ export function AdminDashboardClient() {
           )}
 
           {/* MEMBERSHIPS */}
-          {tab === "memberships" && (
+          {false && (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="text-xs font-bold text-slate-600">

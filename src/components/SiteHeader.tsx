@@ -107,23 +107,6 @@ export function SiteHeader() {
               <span className="hidden sm:inline">{t("Search", "खोजें")}</span>
             </button>
 
-            <button
-              type="button"
-              onClick={handleShare}
-              className="hidden sm:flex items-center gap-1 hover:text-[#FF6B00] transition-colors py-1"
-            >
-              <Share2 className="w-3.5 h-3.5" />
-              <span>{t("Share", "साझा करें")}</span>
-            </button>
-
-            <Link
-              href="/join#status"
-              className="flex items-center gap-1 hover:text-[#FF6B00] transition-colors py-1"
-            >
-              <UserCheck className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">{t("Member Status", "सदस्य स्थिति")}</span>
-            </Link>
-
             <Link
               href="/states"
               className="flex items-center gap-1 hover:text-[#FF6B00] transition-colors py-1"
@@ -149,13 +132,6 @@ export function SiteHeader() {
               <Globe className="w-3 h-3" />
               <span>{lang === "en" ? "हिन्दी" : "English"}</span>
             </button>
-
-            <Link
-              href="/admin"
-              className="hidden md:inline-flex items-center text-[11px] bg-white/10 hover:bg-white/20 px-2 py-0.5 rounded text-slate-200 transition-colors"
-            >
-              {t("CMS Admin", "एडमिन")}
-            </Link>
           </div>
         </div>
 
@@ -313,14 +289,6 @@ export function SiteHeader() {
             </Link>
 
             <Link
-              href="/join"
-              className="ml-1 inline-flex items-center gap-1 bg-[#FF6B00] hover:bg-[#e05e00] text-white px-3 py-2 rounded-md shadow-sm transition-colors"
-            >
-              <UserPlus className="w-3.5 h-3.5 shrink-0" />
-              <span>{t("Join Party", "जुड़ें")}</span>
-            </Link>
-
-            <Link
               href="/donation"
               className="ml-1 inline-flex items-center gap-1 border border-[#138808] text-[#138808] hover:bg-[#138808] hover:text-white px-2.5 py-1.5 rounded-md transition-colors"
             >
@@ -331,13 +299,6 @@ export function SiteHeader() {
 
           {/* Hamburger Menu Button (Desktop & Mobile) */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <Link
-              href="/join"
-              className="hidden sm:inline-flex xl:hidden items-center gap-1 bg-[#FF6B00] text-white text-xs font-bold px-3 py-2 rounded-md"
-            >
-              <UserPlus className="w-3.5 h-3.5" />
-              <span>{t("Join", "जुड़ें")}</span>
-            </Link>
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
@@ -509,14 +470,6 @@ export function SiteHeader() {
               >
                 {t("Contact Us", "संपर्क करें")}
               </Link>
-
-              <Link
-                href="/admin"
-                onClick={() => setDrawerOpen(false)}
-                className="block py-3 text-[#0B2241]"
-              >
-                {t("Admin CMS Dashboard", "एडमिन सीएमएस डैशबोर्ड")}
-              </Link>
             </div>
 
             <div className="p-4 bg-slate-50 border-t border-slate-200 space-y-2.5">
@@ -543,13 +496,6 @@ export function SiteHeader() {
                   <span>{t("Search", "खोजें")}</span>
                 </button>
               </div>
-              <Link
-                href="/join"
-                onClick={() => setDrawerOpen(false)}
-                className="block w-full text-center bg-[#FF6B00] hover:bg-[#e05e00] text-white font-bold py-2.5 rounded-xl shadow-sm"
-              >
-                {t("Join the Party", "पार्टी की सदस्यता लें")}
-              </Link>
               <Link
                 href="/donation"
                 onClick={() => setDrawerOpen(false)}
